@@ -1,49 +1,322 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { SCENARIO_META, getRecommendedAirports, type RecommendCategory } from "../../utils/airports";
+import { AIRPORTS } from "../../data/airports";
+import { SCENARIO_META, formatUnitPrice, getLowestMonthlyPlan, type RecommendCategory } from "../../utils/airports";
 
 const entries = Object.entries(SCENARIO_META) as Array<[RecommendCategory, (typeof SCENARIO_META)[RecommendCategory]]>;
+
+const byId = (id: string) => {
+  const found = AIRPORTS.find((a) => a.id === id);
+  if (!found) throw new Error(`Missing airport ${id}`);
+  return found;
+};
+
+const breezenet = byId("breezenet");
+const feiv = byId("feiv");
+const yinxingren = byId("yinxingren");
+const wuyou = byId("wuyou");
+const feimaoyun = byId("feimaoyun");
+const flashleap = byId("flashleap");
+
+const pairings = [
+  {
+    code: "COMBO // A",
+    title: "学生轻量双保险方案（约 ¥12.9 / 月起步）",
+    tag: "低门槛 · 200GB + 100GB",
+    desc: "以微风网络 ¥8/200GB IEPL 专线承担日常网页、文献检索与视频浏览；叠加飞V ¥4.9/月或 ¥29 不限时流量包作为断连应急兜底。",
+    primary: breezenet,
+    backup: feiv,
+    totalCost: "¥8 + ¥4.9/月",
+  },
+  {
+    code: "COMBO // B",
+    title: "跨境研发与 AI 双专线容灾方案",
+    tag: "IEPL + IPLC 双域冗余",
+    desc: "隐形人（¥24/144GB IEPL 纯专线）专门绑定 Claude / ChatGPT 洁净美日新节点；同时保留无忧（¥19/100GB IPLC）防单一后端域名维护失联。",
+    primary: yinxingren,
+    backup: wuyou,
+    totalCost: "¥24 + ¥19/月",
+  },
+  {
+    code: "COMBO // C",
+    title: "4K 影音狂热与海外游戏联机方案",
+    tag: "350GB 海量 + 低延迟联机",
+    desc: "大流量 4K 剧集与安装包下载走飞猫云（¥16/350GB 纯月付）；外服联机与高码率专享时段切换闪跃（¥24/150GB IPLC 纯专线）。",
+    primary: feimaoyun,
+    backup: flashleap,
+    totalCost: "¥16 + ¥24/月",
+  },
+];
+
+const interactiveData = AIRPORTS.map((a, idx) => {
+  const low = getLowestMonthlyPlan(a);
+  return {
+    rank: idx + 1,
+    id: a.id,
+    name: a.name,
+    shortName: a.shortName,
+    slug: a.slug,
+    startingPrice: a.startingPrice,
+    trafficGB: low.trafficGB,
+    unitPrice: formatUnitPrice(low.price, low.trafficGB),
+    lineType: a.lineType,
+    categories: a.categories,
+    affiliateUrl: a.affiliateUrl,
+    couponCode: a.couponCode || "",
+  };
+});
 ---
 
 <BaseLayout
-  title="按使用场景选择高性价比机场与 VPN 梯子推荐中心"
-  description="划分低预算平价、IEPL/IPLC 高端专线、新手入门、稳定性优先、ChatGPT/Claude AI 专用与 Netflix 4K 流媒体六大机场推荐专题。"
-  keywords={["机场推荐", "低预算机场", "专线机场推荐", "AI机场推荐", "流媒体机场"]}
+  title="2027 梯子组合搭配方案：预算分档、双机场防断连与人群配置指南"
+  description="不重复罗列基础榜单：专注剖析 ¥10/¥25/¥45 三档月预算配额策略、主+备双机场容灾搭配公式、宽带运营商分流建议与场景筛选向导。"
+  keywords={["双机场备用搭配", "梯子预算分配", "机场主备方案", "学生梯子组合"]}
 >
-  <section class="border-b border-slate-800/80 py-10">
+  <section class="border-b border-slate-800/80 py-11">
     <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
-      <div class="font-mono text-xs text-cyan-400">SCENARIO MATRIX / 6 CATEGORIES</div>
-      <h1 class="mt-2 text-3xl font-extrabold text-white">按使用需求精准筛选推荐机场</h1>
-      <p class="mt-2 max-w-3xl text-sm text-slate-300">
-        不同用户的核心痛点完全不同：预算敏感看单 GB 成本、AI 开发重落地 IP 洁净度、远程办公优先 IEPL/IPLC 专线。点击下方专题进入对应筛选结果。
+      <div class="font-mono text-xs text-emerald-400">ARCHITECTURE PLAYBOOK / REDUNDANCY & BUDGET</div>
+      <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        告别盲选：不同预算档位与双机场主备搭配方案
+      </h1>
+      <p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">
+        相比单纯看榜单挑一家品牌，成熟用户更注重“预算配额比例 + 主备异构容灾”。本页整理三套可复制的实战组合、本地宽带适配建议，以及快速匹配向导。
       </p>
     </div>
   </section>
 
-  <main class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
-    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {entries.map(([key, meta]) => {
-        const list = getRecommendedAirports(key);
-        return (
-          <a href={`/recommend/${key}/`} class="glass-panel group flex flex-col justify-between rounded-2xl p-6 transition hover:border-cyan-400/45">
+  <main class="mx-auto max-w-[1200px] space-y-14 px-4 py-10 sm:px-6">
+    <!-- Section 1: Dual-Airport Redundancy Combos -->
+    <section>
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="font-mono text-xs text-cyan-400">01 / DUAL-PROVIDER PLAYBOOKS</span>
+          <h2 class="mt-1 text-2xl font-bold text-white">三套主备双机场搭配方案（实价核算）</h2>
+        </div>
+        <a href="/blog/backup-airport-strategy/" class="font-mono text-xs text-cyan-300 hover:underline">
+          阅读主备策略深解文章 →
+        </a>
+      </div>
+
+      <div class="mt-6 grid gap-5 lg:grid-cols-3">
+        {pairings.map((combo) => (
+          <article class="glass-panel flex flex-col justify-between rounded-2xl p-6">
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs">
+                <span class="rounded border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">
+                  {combo.code}
+                </span>
+                <span class="text-cyan-300">{combo.totalCost}</span>
+              </div>
+              <h3 class="mt-3 text-lg font-bold text-white">{combo.title}</h3>
+              <div class="mt-1 font-mono text-[11px] text-slate-400">{combo.tag}</div>
+              <p class="mt-3 text-xs leading-relaxed text-slate-300">{combo.desc}</p>
+            </div>
+
+            <div class="mt-5 space-y-2 border-t border-slate-800/80 pt-4 text-xs">
+              <div class="flex items-center justify-between rounded-xl bg-slate-950/80 px-3 py-2">
+                <span class="text-slate-400">主力入口：</span>
+                <a href={`/airport/${combo.primary.slug}/`} class="font-semibold text-cyan-300 hover:underline">
+                  {combo.primary.name} (¥{combo.primary.startingPrice}) →
+                </a>
+              </div>
+              <div class="flex items-center justify-between rounded-xl bg-slate-950/80 px-3 py-2">
+                <span class="text-slate-400">备用兜底：</span>
+                <a href={`/airport/${combo.backup.slug}/`} class="font-semibold text-emerald-300 hover:underline">
+                  {combo.backup.name} (¥{combo.backup.startingPrice}) →
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Wizard -->
+    <section class="glass-panel rounded-2xl border border-cyan-500/25 p-6 sm:p-8">
+      <div class="flex flex-col justify-between gap-4 border-b border-slate-800 pb-5 sm:flex-row sm:items-end">
+        <div>
+          <span class="font-mono text-xs text-cyan-400">02 / INTERACTIVE MATCHER</span>
+          <h2 class="mt-1 text-2xl font-bold text-white">30 秒方案匹配器：选出你的第一步选择</h2>
+        </div>
+        <div class="font-mono text-xs text-slate-400">实时筛选 14 家已核验数据库</div>
+      </div>
+
+      <div class="mt-6 grid gap-6 md:grid-cols-2">
+        <div>
+          <div class="font-mono text-xs font-semibold text-slate-300">步骤一：选择单月预算上限</div>
+          <div class="mt-3 flex flex-wrap gap-2" id="wizardBudgetGroup">
+            <button type="button" data-budget="all" class="rounded-xl border border-cyan-400 bg-cyan-500/20 px-3.5 py-2 font-mono text-xs text-cyan-200 cursor-pointer">
+              不限预算
+            </button>
+            <button type="button" data-budget="15" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-mono text-xs text-slate-300 hover:border-cyan-400/50 cursor-pointer">
+              ¥15 以内
+            </button>
+            <button type="button" data-budget="22" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-mono text-xs text-slate-300 hover:border-cyan-400/50 cursor-pointer">
+              ¥20 左右甜点档
+            </button>
+            <button type="button" data-budget="35" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-mono text-xs text-slate-300 hover:border-cyan-400/50 cursor-pointer">
+              ¥25–¥35 中高端
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="font-mono text-xs font-semibold text-slate-300">步骤二：选择核心使用目的</div>
+          <div class="mt-3 flex flex-wrap gap-2" id="wizardSceneGroup">
+            <button type="button" data-scene="all" class="rounded-xl border border-cyan-400 bg-cyan-500/20 px-3.5 py-2 font-mono text-xs text-cyan-200 cursor-pointer">
+              全部场景
+            </button>
+            <button type="button" data-scene="beginner" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-mono text-xs text-slate-300 hover:border-cyan-400/50 cursor-pointer">
+              新手首购
+            </button>
+            <button type="button" data-scene="ai" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-mono text-xs text-slate-300 hover:border-cyan-400/50 cursor-pointer">
+              AI 编程
+            </button>
+            <button type="button" data-scene="streaming" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-mono text-xs text-slate-300 hover:border-cyan-400/50 cursor-pointer">
+              4K 流媒体
+            </button>
+            <button type="button" data-scene="stable" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-mono text-xs text-slate-300 hover:border-cyan-400/50 cursor-pointer">
+              稳定专线
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="wizardResults" class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- Section 3: ISP & Network Notes -->
+    <section class="grid gap-5 md:grid-cols-3">
+      <div class="glass-panel rounded-2xl p-5">
+        <div class="font-mono text-xs font-bold text-sky-400">ISP // 中国电信宽带</div>
+        <h3 class="mt-2 text-base font-bold text-white">国际公网高峰 QOS 严，优先内网专线</h3>
+        <p class="mt-2 text-xs leading-relaxed text-slate-400">
+          电信晚间 20:00–23:30 国际 163 骨干丢包较高，建议直接选购标注 IEPL/IPLC 专线的品牌，减少跨洋卡顿。详见 <a href="/blog/telecom-broadband-airport-guide/" class="text-cyan-300 hover:underline">电信宽带专篇</a>。
+        </p>
+      </div>
+      <div class="glass-panel rounded-2xl p-5">
+        <div class="font-mono text-xs font-bold text-emerald-400">ISP // 联通 & 移动宽带</div>
+        <h3 class="mt-2 text-base font-bold text-white">出口兼容性较好，兼顾多协议防封</h3>
+        <p class="mt-2 text-xs leading-relaxed text-slate-400">
+          移动与联通部分省份对 UDP QOS 敏感，若出现 Hysteria2 断流可切换至 VLESS / Trojan TCP 协议保障长连接稳态。
+        </p>
+      </div>
+      <div class="glass-panel rounded-2xl p-5">
+        <div class="font-mono text-xs font-bold text-amber-400">ISP // 高校校园网 / 企业内网</div>
+        <h3 class="mt-2 text-base font-bold text-white">警惕网关端口限制与设备上限</h3>
+        <p class="mt-2 text-xs leading-relaxed text-slate-400">
+          宿舍或公司路由器会统计后端设备 IP 数，务必核对 4–8 台设备上限并启用 TUN 接管，详情见 <a href="/blog/campus-network-airport-guide/" class="text-cyan-300 hover:underline">校园网配置指南</a>。
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 4: Compact Vertical Directory Strip (Links cleanly to 6 sub-channels without duplicating homepage layout) -->
+    <section class="border-t border-slate-800/80 pt-10">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-white">细分专题通道快捷目录</h2>
+        <span class="font-mono text-xs text-slate-400">6 个独立垂直筛选页</span>
+      </div>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {entries.map(([key, meta]) => (
+          <a
+            href={`/recommend/${key}/`}
+            class="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 text-xs transition hover:border-cyan-400/50 hover:text-cyan-300"
+          >
+            <div>
+              <div class="font-semibold text-white">{meta.title}</div>
+              <div class="mt-0.5 font-mono text-[11px] text-slate-400">{meta.badge}</div>
+            </div>
+            <span class="font-mono text-cyan-400">→</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <script is:inline define:vars={{ interactiveData }}>
+    (() => {
+      const budgetWrap = document.getElementById("wizardBudgetGroup");
+      const sceneWrap = document.getElementById("wizardSceneGroup");
+      const resultsWrap = document.getElementById("wizardResults");
+      if (!budgetWrap || !sceneWrap || !resultsWrap) return;
+
+      const rootPrefix = (() => {
+        const r = document.documentElement.getAttribute("data-root") || "./";
+        return r.endsWith("/") ? r : `${r}/`;
+      })();
+
+      let activeBudget = "all";
+      let activeScene = "all";
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function paintButtons(container, attr, currentVal) {
+        container.querySelectorAll(`button[${attr}]`).forEach((btn) => {
+          const on = btn.getAttribute(attr) === currentVal;
+          btn.className = on
+            ? "rounded-xl border border-cyan-400 bg-cyan-500/20 px-3.5 py-2 font-mono text-xs text-cyan-200 cursor-pointer"
+            : "rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-mono text-xs text-slate-300 hover:border-cyan-400/50 cursor-pointer";
+        });
+      }
+
+      function renderWizard() {
+        const filtered = interactiveData.filter((item) => {
+          const bOk =
+            activeBudget === "all" ||
+            (activeBudget === "15" && item.startingPrice <= 15) ||
+            (activeBudget === "22" && item.startingPrice <= 22) ||
+            (activeBudget === "35" && item.startingPrice >= 20 && item.startingPrice <= 35);
+          const sOk = activeScene === "all" || item.categories.includes(activeScene);
+          return bOk && sOk;
+        });
+
+        if (!filtered.length) {
+          resultsWrap.innerHTML = `<div class="col-span-full rounded-xl border border-slate-800 bg-slate-950/70 p-6 text-center text-xs text-slate-400">当前条件较严苛，建议把预算放宽至“¥20 左右甜点档”或查看全量排行榜。</div>`;
+          return;
+        }
+
+        resultsWrap.innerHTML = filtered
+          .slice(0, 6)
+          .map(
+            (a) => `
+          <div class="rounded-xl border border-slate-800 bg-slate-950/85 p-4 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between font-mono text-[11px]">
-                <span class="text-cyan-300">{meta.badge}</span>
-                <span class="rounded bg-slate-900 px-2 py-0.5 text-slate-400">{list.length} 家入围</span>
+                <span class="text-cyan-300">#${String(a.rank).padStart(2, "0")} ${esc(a.shortName)}</span>
+                <span class="text-emerald-300">¥${a.startingPrice}/月 (${esc(a.unitPrice)})</span>
               </div>
-              <h2 class="mt-3 text-xl font-bold text-white group-hover:text-cyan-300">{meta.title}</h2>
-              <p class="mt-2 text-xs leading-relaxed text-slate-400">{meta.summary}</p>
+              <div class="mt-2 text-xs text-slate-300">${esc(a.lineType)} · ${a.trafficGB} GB 月配额</div>
+              ${a.couponCode ? `<div class="mt-1 font-mono text-[11px] text-amber-300">优惠码：${esc(a.couponCode)}</div>` : ""}
             </div>
-            <div class="mt-5 flex flex-wrap gap-1.5 border-t border-slate-800/80 pt-4">
-              {list.slice(0, 4).map((a) => (
-                <span class="rounded-md border border-slate-800 bg-slate-950 px-2 py-0.5 text-[11px] text-slate-300">
-                  {a.shortName}
-                </span>
-              ))}
+            <div class="mt-3 flex gap-2 border-t border-slate-800 pt-2.5 font-mono text-[11px]">
+              <a href="${esc(a.affiliateUrl)}" target="_blank" rel="noopener noreferrer nofollow sponsored" class="text-cyan-300 hover:underline">官网 ↗</a>
+              <a href="${esc(rootPrefix)}review/${esc(a.slug)}/index.html" class="text-slate-300 hover:text-white">评测</a>
+              <a href="${esc(rootPrefix)}airport/${esc(a.slug)}/index.html" class="text-slate-400 hover:text-white">档案</a>
             </div>
-          </a>
-        );
-      })}
-    </div>
-  </main>
+          </div>`
+          )
+          .join("");
+      }
+
+      budgetWrap.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-budget]");
+        if (!btn) return;
+        activeBudget = btn.getAttribute("data-budget") || "all";
+        paintButtons(budgetWrap, "data-budget", activeBudget);
+        renderWizard();
+      });
+
+      sceneWrap.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-scene]");
+        if (!btn) return;
+        activeScene = btn.getAttribute("data-scene") || "all";
+        paintButtons(sceneWrap, "data-scene", activeScene);
+        renderWizard();
+      });
+
+      renderWizard();
+    })();
+  </script>
 </BaseLayout>
