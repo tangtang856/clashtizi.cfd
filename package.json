@@ -1,0 +1,20 @@
+{
+  "name": "clashtizi-cfd",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Clash梯子资讯站 (clashtizi.cfd) - 纯 HTML 与原生 CSS 构建的中文机场评测、排行与教程门户",
+  "type": "module",
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "audit:seo": "tsx scripts/audit-seo.ts",
+    "audit:links": "tsx scripts/check-links.ts",
+    "audit:content": "tsx scripts/validate-content.ts",
+    "audit": "npm run audit:seo && npm run audit:links && npm run audit:content",
+    "indexnow": "tsx scripts/indexnow.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
