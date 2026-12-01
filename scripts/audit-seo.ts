@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT_DIR, SITE_ORIGIN, collectHtmlFiles, htmlPathToCanonicalUrl } from "./lib.ts";
+import { DIST_DIR, SITE_ORIGIN, collectHtmlFiles, htmlPathToCanonicalUrl } from "./lib.ts";
 
 interface AuditIssue {
   file: string;
@@ -22,8 +22,8 @@ function main() {
   const indexableCanonicals = new Set<string>();
 
   for (const file of htmlFiles) {
-    const html = fs.readFileSync(path.join(ROOT_DIR, file), "utf8");
-    const is404 = file === "404.html";
+    const html = fs.readFileSync(path.join(DIST_DIR, file), "utf8");
+    const is404 = file === "404.html" || file === "404/index.html";
 
     // 1. Title check
     const titles = extractTagContent(html, /<title[^>]*>([\s\S]*?)<\/title>/gi);
@@ -37,7 +37,7 @@ function main() {
       seenTitles.set(titles[0], file);
     }
 
-    // 2. Meta description check & Brand keywords (TDK) check
+    // 2. Meta description check & Brand TDK Keywords check
     const descMatch = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i);
     if (!descMatch || !descMatch[1].trim()) {
       issues.push({ file, message: "Missing or empty meta description" });
@@ -60,7 +60,7 @@ function main() {
     if (!robotsMatch || !robotsMatch[1].trim()) {
       issues.push({ file, message: "Missing meta robots tag" });
     } else if (is404 && !robotsMatch[1].toLowerCase().includes("noindex")) {
-      issues.push({ file, message: "404.html must specify noindex" });
+      issues.push({ file, message: "404 must specify noindex" });
     }
 
     // 5. Canonical check (non-404 pages)
@@ -77,7 +77,7 @@ function main() {
       }
     }
 
-    // 6. No unreplaced {{...}} variables anywhere, and no localhost/127.0.0.1 in URLs/attributes
+    // 6. No unreplaced {{...}} variables or localhost in URLs
     if (/\{\{[^}]+\}\}/.test(html)) {
       issues.push({ file, message: "Found unreplaced {{var}} template placeholder" });
     }
@@ -98,48 +98,51 @@ function main() {
         issues.push({ file, message: `Invalid JSON-LD schema: ${(err as Error).message}` });
       }
     }
-
-    // 8. Enforce strict relative paths for CSS, JS, images, and internal links
-    for (const m of html.matchAll(/\b(?:href|src)=["']([^"']+)["']/gi)) {
-      const val = m[1];
-      if (val.startsWith("/") && !val.startsWith("//")) {
-        issues.push({ file, message: `Forbidden root-absolute path "${val}" (breaks file:// relative rule)` });
-      }
-    }
   }
 
-  // 9. Sitemap & robots.txt validation
-  const robotsTxtPath = path.join(ROOT_DIR, "robots.txt");
+  // 8. Validate robots.txt & sitemap-index.xml -> sitemap-*.xml inside dist/
+  const robotsTxtPath = path.join(DIST_DIR, "robots.txt");
   if (!fs.existsSync(robotsTxtPath)) {
-    issues.push({ file: "robots.txt", message: "Missing robots.txt" });
+    issues.push({ file: "dist/robots.txt", message: "Missing robots.txt" });
   } else {
     const robotsTxt = fs.readFileSync(robotsTxtPath, "utf8");
     if (!robotsTxt.includes(`${SITE_ORIGIN}/sitemap-index.xml`)) {
-      issues.push({ file: "robots.txt", message: "robots.txt missing Sitemap declaration" });
+      issues.push({ file: "dist/robots.txt", message: "robots.txt missing Sitemap declaration" });
     }
   }
 
-  const sitemapPath = path.join(ROOT_DIR, "sitemap.xml");
-  if (!fs.existsSync(sitemapPath)) {
-    issues.push({ file: "sitemap.xml", message: "Missing sitemap.xml" });
+  const sitemapIndexPath = path.join(DIST_DIR, "sitemap-index.xml");
+  if (!fs.existsSync(sitemapIndexPath)) {
+    issues.push({ file: "dist/sitemap-index.xml", message: "Missing sitemap-index.xml" });
   } else {
-    const sitemapXml = fs.readFileSync(sitemapPath, "utf8");
-    const locs = extractTagContent(sitemapXml, /<loc>([^<]+)<\/loc>/gi);
-    const locSet = new Set(locs);
-    if (locs.length !== locSet.size) {
-      issues.push({ file: "sitemap.xml", message: "Duplicate URLs found in sitemap.xml" });
-    }
-    if (locSet.has(`${SITE_ORIGIN}/404.html`)) {
-      issues.push({ file: "sitemap.xml", message: "404.html must be excluded from sitemap.xml" });
-    }
-    for (const canonical of indexableCanonicals) {
-      if (!locSet.has(canonical)) {
-        issues.push({ file: "sitemap.xml", message: `Indexable page missing from sitemap.xml: ${canonical}` });
+    const indexXml = fs.readFileSync(sitemapIndexPath, "utf8");
+    const childLocs = extractTagContent(indexXml, /<loc>([\s\S]*?)<\/loc>/gi);
+    const sitemapUrls = new Set<string>();
+
+    for (const childUrl of childLocs) {
+      const childRel = childUrl.replace(`${SITE_ORIGIN}/`, "");
+      const childPath = path.join(DIST_DIR, childRel);
+      if (!fs.existsSync(childPath)) {
+        issues.push({ file: "dist/sitemap-index.xml", message: `Missing referenced sitemap file: ${childRel}` });
+        continue;
+      }
+      const childXml = fs.readFileSync(childPath, "utf8");
+      for (const u of extractTagContent(childXml, /<loc>([\s\S]*?)<\/loc>/gi)) {
+        sitemapUrls.add(u);
       }
     }
-    for (const loc of locSet) {
-      if (!indexableCanonicals.has(loc)) {
-        issues.push({ file: "sitemap.xml", message: `Sitemap URL does not match any indexable HTML page: ${loc}` });
+
+    for (const url of indexableCanonicals) {
+      if (!sitemapUrls.has(url)) {
+        issues.push({ file: "dist/sitemap-*.xml", message: `Missing indexable URL in sitemap: ${url}` });
+      }
+    }
+    for (const url of sitemapUrls) {
+      if (url.includes("/404")) {
+        issues.push({ file: "dist/sitemap-*.xml", message: "404 page must not appear in sitemap" });
+      }
+      if (!indexableCanonicals.has(url)) {
+        issues.push({ file: "dist/sitemap-*.xml", message: `Sitemap URL has no matching built HTML page: ${url}` });
       }
     }
   }
@@ -152,7 +155,7 @@ function main() {
     process.exit(1);
   }
 
-  console.log(`[audit:seo] PASS: Checked ${htmlFiles.length} HTML pages, sitemaps, schemas, and relative path rules.`);
+  console.log(`[audit:seo] PASS: Checked ${htmlFiles.length} built HTML pages in dist/, sitemaps (${indexableCanonicals.size} URLs), schemas, and TDK metadata.`);
 }
 
 main();

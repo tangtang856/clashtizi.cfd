@@ -1,0 +1,114 @@
+---
+import type { Airport } from "../data/airports";
+import { formatUnitPrice, getHongKongRef, getLowestMonthlyPlan } from "../utils/airports";
+
+interface Props {
+  airport: Airport;
+  rank: number;
+}
+
+const { airport, rank } = Astro.props;
+const plan = getLowestMonthlyPlan(airport);
+const hk = getHongKongRef(airport);
+const unitPrice = formatUnitPrice(plan.price, plan.trafficGB);
+const isSpecial = airport.lineType.includes("专线");
+---
+
+<article class="glass-panel group relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/40 hover:shadow-[0_0_35px_-12px_rgba(34,211,238,0.28)]">
+  <div>
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-8 min-w-[2.2rem] items-center justify-center rounded-lg border border-cyan-400/30 bg-cyan-500/10 px-2 font-mono text-xs font-bold text-cyan-300">
+          #{String(rank).padStart(2, "0")}
+        </span>
+        <div>
+          <h3 class="text-lg font-bold tracking-tight text-white group-hover:text-cyan-300 transition-colors">
+            <a href={`/airport/${airport.slug}/`} class="no-underline">{airport.name}</a>
+          </h3>
+          <p class="font-mono text-[11px] text-slate-400">{airport.lineType}</p>
+        </div>
+      </div>
+
+      {airport.couponCode && (
+        <button
+          type="button"
+          data-copy={airport.couponCode}
+          title="点击复制优惠码"
+          class="shrink-0 rounded-lg border border-amber-400/35 bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-amber-300 transition hover:bg-amber-500/20 cursor-pointer"
+        >
+          码: {airport.couponCode}
+        </button>
+      )}
+    </div>
+
+    <p class="mt-3 text-sm leading-relaxed text-slate-300">
+      {airport.description}
+    </p>
+
+    <!-- Telemetry Spec Matrix -->
+    <div class="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800/90 bg-slate-950/75 p-3">
+      <div>
+        <div class="font-mono text-[10px] uppercase text-slate-500">起步资费</div>
+        <div class="mt-0.5 font-mono text-sm font-bold text-cyan-300">¥{airport.startingPrice}/月</div>
+        <div class="font-mono text-[10px] text-slate-400">{unitPrice}</div>
+      </div>
+      <div>
+        <div class="font-mono text-[10px] uppercase text-slate-500">月付流量</div>
+        <div class="mt-0.5 font-mono text-sm font-bold text-white">{plan.trafficGB} GB</div>
+        <div class="font-mono text-[10px] text-slate-400">{airport.deviceLimit ?? "尚未核实"}</div>
+      </div>
+      <div>
+        <div class="font-mono text-[10px] uppercase text-slate-500">香港参考</div>
+        <div class="mt-0.5 font-mono text-sm font-bold text-emerald-300">{hk.latencyMs} ms</div>
+        <div class="font-mono text-[10px] text-slate-400">{hk.speedMbps} Mbps*</div>
+      </div>
+    </div>
+
+    <!-- Protocol tags -->
+    <div class="mt-3.5 flex flex-wrap gap-1.5">
+      <span class={`rounded-md px-2 py-0.5 font-mono text-[11px] ${isSpecial ? "border border-indigo-400/30 bg-indigo-500/15 text-indigo-300" : "border border-slate-700 bg-slate-800/80 text-slate-300"}`}>
+        {airport.lineType}
+      </span>
+      {airport.protocols.map((proto) => (
+        <span class="rounded-md border border-slate-800 bg-slate-900/90 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+          {proto}
+        </span>
+      ))}
+    </div>
+
+    <!-- Pros & Notices -->
+    <div class="mt-4 space-y-1.5 border-t border-slate-800/80 pt-3.5 text-xs">
+      <div class="flex items-start gap-2 text-slate-300">
+        <span class="mt-0.5 font-mono font-bold text-emerald-400">+</span>
+        <span>{airport.advantages[0]}</span>
+      </div>
+      <div class="flex items-start gap-2 text-slate-400">
+        <span class="mt-0.5 font-mono font-bold text-amber-400">!</span>
+        <span>{airport.disadvantages[0]}（本地复测：尚未核实）</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-800/70 pt-4">
+    <a
+      href={airport.affiliateUrl}
+      target="_blank"
+      rel="noopener noreferrer nofollow sponsored"
+      class="inline-flex flex-1 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-400 to-sky-400 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:brightness-110"
+    >
+      官网查看套餐 ↗
+    </a>
+    <a
+      href={`/review/${airport.slug}/`}
+      class="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-300"
+    >
+      深度评测
+    </a>
+    <a
+      href={`/airport/${airport.slug}/`}
+      class="inline-flex items-center justify-center rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-400 transition hover:border-slate-600 hover:text-slate-200"
+    >
+      档案
+    </a>
+  </div>
+</article>

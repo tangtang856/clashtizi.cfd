@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: #050811;
+    color: #e2e8f0;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #050811;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(34, 211, 238, 0.12), transparent),
+      radial-gradient(ellipse 60% 40% at 85% 10%, rgba(99, 102, 241, 0.08), transparent),
+      linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: rgba(34, 211, 238, 0.25);
+    color: #f8fafc;
+  }
+}
+
+/* Custom Cyber-Glass & Prose styling for migrated Markdown/HTML articles */
+.glass-panel {
+  background: rgba(11, 17, 32, 0.72);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.geek-prose {
+  color: #cbd5e1;
+  font-size: 1.02rem;
+  line-height: 1.85;
+}
+
+.geek-prose h2 {
+  color: #f8fafc;
+  font-size: 1.38rem;
+  font-weight: 700;
+  margin-top: 2.2rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(51, 65, 85, 0.75);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.geek-prose h2::before {
+  content: "#";
+  font-family: var(--font-mono);
+  color: #22d3ee;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.geek-prose h3 {
+  color: #e2e8f0;
+  font-size: 1.12rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 0.65rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.geek-prose p {
+  margin-bottom: 1.05rem;
+}
+
+.geek-prose ul,
+.geek-prose ol {
+  margin-bottom: 1.15rem;
+  padding-left: 1.45rem;
+}
+
+.geek-prose ul {
+  list-style-type: disc;
+}
+
+.geek-prose ol {
+  list-style-type: decimal;
+}
+
+.geek-prose li {
+  margin-bottom: 0.45rem;
+}
+
+.geek-prose li::marker {
+  color: #22d3ee;
+}
+
+.geek-prose strong {
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.geek-prose a {
+  color: #38bdf8;
+  text-decoration: underline;
+  text-decoration-color: rgba(56, 189, 248, 0.35);
+  text-underline-offset: 4px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.geek-prose a:hover {
+  color: #67e8f9;
+  text-decoration-color: #67e8f9;
+}
+
+.geek-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  color: #67e8f9;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  padding: 0.14rem 0.42rem;
+  border-radius: 0.375rem;
+}
+
+.geek-prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  background: #020617;
+  color: #e2e8f0;
+  border: 1px solid rgba(51, 65, 85, 0.9);
+  border-radius: 0.75rem;
+  padding: 1rem 1.2rem;
+  overflow-x: auto;
+  margin-bottom: 1.25rem;
+}
+
+.geek-prose pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+}
+
+.geek-prose .callout {
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.18), rgba(15, 23, 42, 0.9));
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  border-left: 4px solid #22d3ee;
+  border-radius: 0.85rem;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.4rem;
+}
+
+.geek-prose .callout-title {
+  color: #67e8f9;
+  font-weight: 700;
+  font-size: 0.98rem;
+  margin-bottom: 0.4rem;
+}
+
+.geek-prose .table-wrap,
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(51, 65, 85, 0.85);
+  background: rgba(9, 14, 28, 0.85);
+  margin-bottom: 1.35rem;
+}
+
+.geek-prose table,
+.cyber-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+  min-width: 620px;
+}
+
+.geek-prose th,
+.cyber-table th {
+  background: rgba(15, 23, 42, 0.95);
+  color: #94a3b8;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid rgba(51, 65, 85, 0.9);
+  white-space: nowrap;
+}
+
+.geek-prose td,
+.cyber-table td {
+  padding: 0.82rem 1rem;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  vertical-align: middle;
+}
+
+.geek-prose tr:last-child td,
+.cyber-table tr:last-child td {
+  border-bottom: none;
+}
+
+.geek-prose tbody tr:hover td,
+.cyber-table tbody tr:hover td {
+  background: rgba(34, 211, 238, 0.04);
+}
+
+.geek-prose .faq-item {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(51, 65, 85, 0.85);
+  border-radius: 0.75rem;
+  padding: 0.85rem 1.05rem;
+  margin-bottom: 0.75rem;
+}
+
+.geek-prose .faq-item summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.geek-prose .faq-answer {
+  margin-top: 0.6rem;
+  color: #94a3b8;
+  font-size: 0.95rem;
+}

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { ROOT_DIR, SITE_ORIGIN, collectHtmlFiles, htmlPathToCanonicalUrl } from "./lib.ts";
+import { DIST_DIR, ROOT_DIR, SITE_ORIGIN, collectHtmlFiles, htmlPathToCanonicalUrl } from "./lib.ts";
 
 const DEFAULT_KEY = "c8a4e9b2f1d740a6b3e5c912d8f4a701";
 const STATE_FILE = path.join(ROOT_DIR, ".indexnow-state.json");
@@ -30,9 +30,9 @@ function hashFile(filePath: string): string {
 }
 
 function verifyKeyFile(key: string) {
-  const keyFile = path.join(ROOT_DIR, `${key}.txt`);
+  const keyFile = path.join(DIST_DIR, `${key}.txt`);
   if (!fs.existsSync(keyFile)) {
-    throw new Error(`IndexNow key file missing at project root: ${key}.txt`);
+    throw new Error(`IndexNow key file missing in dist/: ${key}.txt (run npm run build first)`);
   }
   const content = fs.readFileSync(keyFile, "utf8").trim();
   if (content !== key) {
@@ -100,10 +100,10 @@ async function main() {
   } else if (urlsArgIdx !== -1 && args[urlsArgIdx + 1]) {
     targetUrls = args[urlsArgIdx + 1].split(",").map((u) => u.trim()).filter(Boolean);
   } else {
-    const htmlFiles = collectHtmlFiles().filter((f) => f !== "404.html");
+    const htmlFiles = collectHtmlFiles().filter((f) => f !== "404.html" && f !== "404/index.html");
     for (const file of htmlFiles) {
-      const fileHash = hashFile(path.join(ROOT_DIR, file));
-      if (submitAll || state.hashes[file] !== fileHash) {
+      const fileHash = hashFile(path.join(DIST_DIR, file));
+      if (submitAll || dryRun || state.hashes[file] !== fileHash) {
         targetUrls.push(htmlPathToCanonicalUrl(file));
       }
       nextHashes[file] = fileHash;
@@ -118,13 +118,13 @@ async function main() {
   console.log(`[indexnow] Preparing ${targetUrls.length} URL(s)...`);
   const ok = await submitWithRetry(targetUrls, key, dryRun);
   if (!ok) {
-    console.error("[indexnow] Submission failed after retries.");
+    console.error("[indexnow] Submission failed.");
     process.exit(1);
   }
 
-  if (!dryRun && urlArgIdx === -1 && urlsArgIdx === -1) {
+  if (!dryRun) {
     saveState({ hashes: nextHashes, lastSubmittedAt: new Date().toISOString() });
-    console.log(`[indexnow] Updated local state in .indexnow-state.json.`);
+    console.log("[indexnow] State file updated.");
   }
 }
 

@@ -1,0 +1,100 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const posts = (await getCollection("blog")).sort((a, b) => a.id.localeCompare(b.id));
+const categories = Array.from(new Set(posts.map((p) => p.data.category)));
+---
+
+<BaseLayout
+  title="2026 机场选购、线路协议解析与节点防坑文章合集（共 100 篇）"
+  description="全站 100 篇原创深度技术与选型文章索引：覆盖低预算选购、IEPL/IPLC 专线科普、VLESS/Hysteria2 协议、ChatGPT/Claude 风控排查及 14 家机场横向比对。"
+  keywords={["机场文章", "VPN选型指南", "IEPL专线原理", "ChatGPT节点规则"]}
+>
+  <section class="border-b border-slate-800/80 py-10">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+      <div class="font-mono text-xs text-cyan-400">KNOWLEDGE BASE / {posts.length} ARTICLES</div>
+      <h1 class="mt-2 text-3xl font-extrabold text-white sm:text-4xl">深度选型文章与技术专题库</h1>
+      <p class="mt-2 max-w-3xl text-sm text-slate-300">
+        系统拆解机场计费陷阱、专线架构、现代协议、流媒体与 AI 解锁规则以及单品横评，共收录 {posts.length} 篇文章。
+      </p>
+
+      <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-wrap gap-2" id="blogCatFilters">
+          <button type="button" data-cat="all" class="rounded-lg border border-cyan-400/50 bg-cyan-500/15 px-3 py-1.5 font-mono text-xs font-medium text-cyan-200 cursor-pointer">
+            全部 ({posts.length})
+          </button>
+          {categories.map((cat) => (
+            <button type="button" data-cat={cat} class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-300 hover:border-cyan-400/40 cursor-pointer">
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        <input
+          type="search"
+          id="blogFilterInput"
+          placeholder="筛选标题关键词..."
+          class="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none sm:w-64"
+        />
+      </div>
+    </div>
+  </section>
+
+  <main class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3" id="blogListGrid">
+      {posts.map((post) => (
+        <a
+          href={`/blog/${post.id}/`}
+          data-cat={post.data.category}
+          data-title={`${post.data.title} ${post.data.description} ${post.data.keywords.join(" ")}`.toLowerCase()}
+          class="glass-panel group flex flex-col justify-between rounded-2xl p-5 transition hover:border-cyan-400/45"
+        >
+          <div>
+            <div class="flex items-center justify-between font-mono text-[11px]">
+              <span class="text-cyan-300">{post.data.category}</span>
+              <span class="text-slate-500">{post.data.updatedAt}</span>
+            </div>
+            <h2 class="mt-2.5 text-base font-bold text-white group-hover:text-cyan-300">{post.data.title}</h2>
+            <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-400">{post.data.description}</p>
+          </div>
+          <div class="mt-4 font-mono text-xs text-slate-400 group-hover:text-cyan-300">阅读正文 →</div>
+        </a>
+      ))}
+    </div>
+  </main>
+
+  <script is:inline>
+    (() => {
+      const catWrap = document.getElementById("blogCatFilters");
+      const searchInput = document.getElementById("blogFilterInput");
+      const grid = document.getElementById("blogListGrid");
+      if (!catWrap || !searchInput || !grid) return;
+
+      let activeCat = "all";
+
+      function applyFilter() {
+        const q = searchInput.value.trim().toLowerCase();
+        grid.querySelectorAll("a[data-cat]").forEach((card) => {
+          const catOk = activeCat === "all" || card.getAttribute("data-cat") === activeCat;
+          const qOk = !q || (card.getAttribute("data-title") || "").includes(q);
+          card.style.display = catOk && qOk ? "" : "none";
+        });
+      }
+
+      catWrap.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-cat]");
+        if (!btn) return;
+        activeCat = btn.getAttribute("data-cat") || "all";
+        catWrap.querySelectorAll("button").forEach((b) => {
+          b.className = b === btn
+            ? "rounded-lg border border-cyan-400/50 bg-cyan-500/15 px-3 py-1.5 font-mono text-xs font-medium text-cyan-200 cursor-pointer"
+            : "rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-300 hover:border-cyan-400/40 cursor-pointer";
+        });
+        applyFilter();
+      });
+
+      searchInput.addEventListener("input", applyFilter);
+    })();
+  </script>
+</BaseLayout>

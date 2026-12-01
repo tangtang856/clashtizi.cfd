@@ -2,10 +2,12 @@
   "name": "clashtizi-cfd",
   "version": "1.0.0",
   "private": true,
-  "description": "Clash梯子资讯站 (clashtizi.cfd) - 纯 HTML 与原生 CSS 构建的中文机场评测、排行与教程门户",
+  "description": "Clash梯子资讯 (clashtizi.cfd) - Astro + Tailwind CSS 深色极客风中文机场评测、排行与教程门户",
   "type": "module",
   "scripts": {
-    "build": "tsx scripts/build.ts",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
     "audit:seo": "tsx scripts/audit-seo.ts",
     "audit:links": "tsx scripts/check-links.ts",
     "audit:content": "tsx scripts/validate-content.ts",
@@ -16,5 +18,11 @@
     "@types/node": "^22.10.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^5.18.2",
+    "tailwindcss": "^4.3.5"
   }
 }

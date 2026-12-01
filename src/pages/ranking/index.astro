@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import RankingTable from "../../components/RankingTable.astro";
+import { AIRPORTS } from "../../data/airports";
+import { RANKING_META, type RankingType } from "../../utils/airports";
+
+const tabs = Object.entries(RANKING_META) as Array<[RankingType, (typeof RANKING_META)[RankingType]]>;
+---
+
+<BaseLayout
+  title="2026 中文机场与 VPN 梯子多维度排行榜中心"
+  description="包含 14 家机场综合核验榜、性价比每 GB 单价榜、低预算月付门槛榜与 IEPL/IPLC 专线稳定性架构榜，公开规则拒绝暗箱虚构评分。"
+  keywords={["机场排行榜", "机场性价比排行", "性价比机场榜单", "专线机场排名"]}
+>
+  <section class="border-b border-slate-800/80 py-10">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+      <div class="font-mono text-xs text-cyan-400">RANKING HUB / 4 DIMENSIONS</div>
+      <h1 class="mt-2 text-3xl font-extrabold text-white">机场与节点多维度核验排行榜</h1>
+      <p class="mt-2 max-w-3xl text-sm text-slate-300">
+        不售卖榜单席位，不捏造跑分。每一套榜单均有公开透明的计算或排序规则，点击进入对应维度：
+      </p>
+
+      <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {tabs.map(([key, meta]) => (
+          <a href={`/ranking/${key}/`} class="glass-panel group rounded-2xl p-5 transition hover:border-cyan-400/45">
+            <div class="font-mono text-[11px] text-cyan-400">{meta.badge}</div>
+            <h2 class="mt-2 text-base font-bold text-white group-hover:text-cyan-300">{meta.title}</h2>
+            <p class="mt-2 text-xs leading-relaxed text-slate-400">{meta.rule}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <main class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
+    <h2 class="text-xl font-bold text-white">全站基准：14 家核验机场综合列表 (#01–#14)</h2>
+    <div class="mt-4">
+      <RankingTable airports={AIRPORTS} />
+    </div>
+  </main>
+</BaseLayout>

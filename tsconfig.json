@@ -11,5 +11,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "scripts/**/*.ts"]
+  "include": [".astro/types.d.ts", "src/**/*.ts", "scripts/**/*.ts"]
 }

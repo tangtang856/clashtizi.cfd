@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT_DIR, collectHtmlFiles } from "./lib.ts";
+import { DIST_DIR, collectHtmlFiles } from "./lib.ts";
 
 interface LinkError {
   file: string;
@@ -9,17 +9,37 @@ interface LinkError {
   reason: string;
 }
 
+function resolveDistTarget(htmlFileRel: string, cleanTarget: string): string | null {
+  if (cleanTarget.startsWith("/")) {
+    const trimmed = cleanTarget.replace(/^\/+/, "");
+    const direct = path.join(DIST_DIR, trimmed);
+    if (fs.existsSync(direct) && fs.statSync(direct).isFile()) return direct;
+    const asIndex = path.join(DIST_DIR, trimmed, "index.html");
+    if (fs.existsSync(asIndex) && fs.statSync(asIndex).isFile()) return asIndex;
+    return null;
+  }
+
+  const baseDir = path.dirname(path.join(DIST_DIR, htmlFileRel));
+  const resolved = path.resolve(baseDir, cleanTarget);
+  if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) return resolved;
+  const resolvedIdx = path.join(resolved, "index.html");
+  if (fs.existsSync(resolvedIdx) && fs.statSync(resolvedIdx).isFile()) return resolvedIdx;
+  return null;
+}
+
 function main() {
   const htmlFiles = collectHtmlFiles();
   const errors: LinkError[] = [];
   let totalChecked = 0;
 
   for (const file of htmlFiles) {
-    const absFile = path.join(ROOT_DIR, file);
-    const html = fs.readFileSync(absFile, "utf8");
-    const dir = path.dirname(absFile);
+    const absFile = path.join(DIST_DIR, file);
+    const rawHtml = fs.readFileSync(absFile, "utf8");
+    // Strip inline script/style bodies so JS template literals (e.g. `${escapeHtml(url)}`) are not mistaken for HTML attributes
+    const html = rawHtml
+      .replace(/<script\b([^>]*)>[\s\S]*?<\/script>/gi, "<script$1></script>")
+      .replace(/<style\b([^>]*)>[\s\S]*?<\/style>/gi, "<style$1></style>");
 
-    // Collect element IDs for same-page fragment checks
     const ids = new Set<string>();
     for (const m of html.matchAll(/\bid=["']([^"']+)["']/gi)) {
       ids.add(m[1]);
@@ -29,28 +49,18 @@ function main() {
       const attr = m[1];
       const rawTarget = m[2].trim();
 
-      // Skip canonical/og:url/external URLs/data URIs
       if (
         rawTarget.startsWith("http://") ||
         rawTarget.startsWith("https://") ||
         rawTarget.startsWith("mailto:") ||
         rawTarget.startsWith("tel:") ||
-        rawTarget.startsWith("data:")
+        rawTarget.startsWith("data:") ||
+        rawTarget.startsWith("//")
       ) {
         continue;
       }
 
       totalChecked += 1;
-
-      if (rawTarget.startsWith("/")) {
-        errors.push({
-          file,
-          attr,
-          target: rawTarget,
-          reason: "Root-absolute path forbidden (must use relative path for file:// compatibility)",
-        });
-        continue;
-      }
 
       if (rawTarget.startsWith("#")) {
         const frag = rawTarget.slice(1);
@@ -61,47 +71,40 @@ function main() {
       }
 
       const [relPart, frag] = rawTarget.split("#");
-      const cleanRel = relPart.split("?")[0];
-      const resolved = path.resolve(dir, cleanRel);
+      const cleanPath = relPart.split("?")[0];
+      const resolvedFile = resolveDistTarget(file, cleanPath);
 
-      if (!fs.existsSync(resolved)) {
+      if (!resolvedFile) {
         errors.push({
           file,
           attr,
           target: rawTarget,
-          reason: `Resolved file does not exist: ${path.relative(ROOT_DIR, resolved)}`,
+          reason: `Resolved dist target does not exist for ${cleanPath}`,
         });
         continue;
       }
 
-      if (fs.statSync(resolved).isDirectory()) {
-        errors.push({
-          file,
-          attr,
-          target: rawTarget,
-          reason: "Links must target an explicit .html file (directory links fail under file://)",
-        });
-        continue;
-      }
-
-      if (frag && resolved.endsWith(".html")) {
-        const targetHtml = fs.readFileSync(resolved, "utf8");
+      if (frag && resolvedFile.endsWith(".html")) {
+        const targetHtml = fs.readFileSync(resolvedFile, "utf8");
         if (!new RegExp(`\\bid=["']${frag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']`, "i").test(targetHtml)) {
-          errors.push({ file, attr, target: rawTarget, reason: `Missing fragment #${frag} in ${cleanRel}` });
+          errors.push({ file, attr, target: rawTarget, reason: `Missing fragment #${frag} in ${cleanPath}` });
         }
       }
     }
   }
 
   if (errors.length > 0) {
-    console.error(`[audit:links] FAILED with ${errors.length} broken/invalid link(s):`);
-    for (const err of errors) {
+    console.error(`[audit:links] FAILED with ${errors.length} broken link(s):`);
+    for (const err of errors.slice(0, 30)) {
       console.error(`  - ${err.file} (${err.attr}="${err.target}"): ${err.reason}`);
+    }
+    if (errors.length > 30) {
+      console.error(`  ...and ${errors.length - 30} more.`);
     }
     process.exit(1);
   }
 
-  console.log(`[audit:links] PASS: Verified ${totalChecked} relative links and assets across ${htmlFiles.length} HTML files.`);
+  console.log(`[audit:links] PASS: Verified ${totalChecked} links and assets across ${htmlFiles.length} built HTML files.`);
 }
 
 main();

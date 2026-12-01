@@ -1,0 +1,238 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { AIRPORTS, type Airport } from "../../data/airports";
+import { formatUnitPrice, getBillingLabel, getLowestMonthlyPlan } from "../../utils/airports";
+
+export function getStaticPaths() {
+  return AIRPORTS.map((airport, idx) => ({
+    params: { slug: airport.slug },
+    props: {
+      airport,
+      rank: idx + 1,
+      prevAirport: AIRPORTS[(idx - 1 + AIRPORTS.length) % AIRPORTS.length],
+      nextAirport: AIRPORTS[(idx + 1) % AIRPORTS.length],
+    },
+  }));
+}
+
+interface Props {
+  airport: Airport;
+  rank: number;
+  prevAirport: Airport;
+  nextAirport: Airport;
+}
+
+const { airport, rank, prevAirport, nextAirport } = Astro.props;
+const lowPlan = getLowestMonthlyPlan(airport);
+const minSpeed = Math.min(...airport.benchmarkNodes.map((n) => n.speedMbps));
+const maxSpeed = Math.max(...airport.benchmarkNodes.map((n) => n.speedMbps));
+const hkNode = airport.benchmarkNodes[0];
+
+const seoTitle = `${airport.shortName}如何？2026 ${airport.name}套餐价格(¥${airport.startingPrice}起)、${lowPlan.trafficGB}GB流量与节点参考测速评测`;
+const seoDesc = `${airport.shortName}怎么样值不值得买？本文汇总 ${airport.name} 最新套餐资费（${airport.plans.map((p) => `${p.name} ¥${p.price}/${p.trafficGB}GB`).join("、")}）、${airport.lineType}、${airport.protocols.join("/")}协议、${hkNode.region}参考延迟 ${hkNode.latencyMs}ms、参考下行 ${minSpeed}–${maxSpeed}Mbps、AI与流媒体支持及优缺点分析。`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: `${airport.shortName}如何？${airport.name}套餐价格、流量与节点测速深度评测`,
+  datePublished: "2026-12-01",
+  dateModified: airport.lastVerified || "2026-12-01",
+  mainEntityOfPage: `https://clashtizi.cfd/review/${airport.slug}/`,
+  publisher: { "@type": "Organization", name: "Clash梯子资讯" },
+};
+---
+
+<BaseLayout title={seoTitle} description={seoDesc} keywords={airport.seoKeywords} ogType="article" showProgress={true} jsonLd={jsonLd}>
+  <section class="border-b border-slate-800/80 py-10">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+      <nav class="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-400" aria-label="面包屑导航">
+        <a href="/" class="hover:text-cyan-300">首页</a>
+        <span>/</span>
+        <a href="/review/" class="hover:text-cyan-300">独立评测</a>
+        <span>/</span>
+        <span class="text-cyan-300">{airport.name}</span>
+      </nav>
+      <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        {airport.shortName}如何？{airport.name}套餐价格、流量与节点测速评测
+      </h1>
+      <div class="mt-3 flex flex-wrap gap-3 font-mono text-xs text-slate-400">
+        <span class="rounded border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-cyan-300">站内序列 #{rank}</span>
+        <span>基准源：jiediantuijian.shop</span>
+        <span class="text-amber-300">本地实测：尚未复测</span>
+        <span>核验日期：{airport.lastVerified}</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="mx-auto grid max-w-[1200px] gap-10 px-4 py-10 sm:px-6 lg:grid-cols-12">
+    <article class="geek-prose lg:col-span-8">
+      <div class="callout">
+        <div class="callout-title">一句话结论：{airport.shortName}怎么样？</div>
+        <p style="margin:0;">
+          {airport.description}
+          {airport.couponCode ? ` 注册优惠码为 ${airport.couponCode}。` : ""}
+          参考公开基准显示其香港参考延迟 {hkNode.latencyMs}ms、各地区节点参考下行 {minSpeed}–{maxSpeed}Mbps（参考丢包 {airport.peakPacketLoss}）。因本站尚未完成本地多省市连续复测，建议优先选择短周期月付档试水。
+        </p>
+      </div>
+
+      <h2 id="sec-intro">一、机场基本介绍与协议架构</h2>
+      <p>
+        {airport.name}定位为<strong>{airport.lineType}</strong>，主要支持 {airport.protocols.join("、")} 协议，设备限制为 {airport.deviceLimit ?? "尚未核实"}，节点覆盖 {airport.regions.join("、")}。完整静态参数卡片可浏览 <a href={`/airport/${airport.slug}/`}>{airport.name} 参数档案</a>。
+      </p>
+
+      <h2 id="sec-plans">二、套餐价格表与每 GB 成本核算</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>套餐名称</th>
+              <th>付款周期</th>
+              <th>参考价格</th>
+              <th>流量配额</th>
+              <th>折算每 GB</th>
+              <th>端口带宽</th>
+              <th>设备限制</th>
+            </tr>
+          </thead>
+          <tbody>
+            {airport.plans.map((p) => (
+              <tr>
+                <td><strong>{p.name}</strong></td>
+                <td>{getBillingLabel(p.billingCycle)}</td>
+                <td>¥{p.price}</td>
+                <td>{p.trafficGB} GB</td>
+                <td>{p.verified ? formatUnitPrice(p.price, p.trafficGB) : "尚未核实"}</td>
+                <td>{p.bandwidthMbps ? `${p.bandwidthMbps} Mbps` : "尚未核实"}</td>
+                <td>{p.deviceLimit ?? "尚未核实"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="not-prose my-4 flex flex-wrap items-center gap-3">
+        <a
+          href={airport.affiliateUrl}
+          target="_blank"
+          rel="noopener noreferrer nofollow sponsored"
+          class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-400 px-4 py-2 text-sm font-bold text-slate-950 hover:brightness-110"
+        >
+          前往 {airport.name} 官网查看最新套餐 ↗
+        </a>
+        {airport.couponCode && (
+          <button
+            type="button"
+            data-copy={airport.couponCode}
+            class="rounded-xl border border-amber-400/35 bg-amber-500/10 px-3.5 py-2 font-mono text-xs text-amber-300 hover:bg-amber-500/20 cursor-pointer"
+          >
+            点击复制优惠码：{airport.couponCode}
+          </button>
+        )}
+      </div>
+
+      <h2 id="sec-speed">三、节点地区与参考测速数据（延迟 / 速率 / 丢包）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>节点地区</th>
+              <th>参考延迟 (RTT)</th>
+              <th>参考下行速率</th>
+              <th>晚高峰参考丢包率</th>
+            </tr>
+          </thead>
+          <tbody>
+            {airport.benchmarkNodes.map((n) => (
+              <tr>
+                <td><strong>{n.region}</strong></td>
+                <td>{n.latencyMs} ms</td>
+                <td>{n.speedMbps} Mbps</td>
+                <td>{airport.peakPacketLoss}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>注：{airport.speedTestNote}。</p>
+
+      <h2 id="sec-clients">四、客户端兼容、AI 与流媒体支持</h2>
+      <ul>
+        <li>
+          <strong>客户端支持（编辑整理）：</strong>支持 {airport.protocols.join("、")}，可搭配 <a href="/guides/clash-verge-rev/">Clash Verge Rev</a>、<a href="/guides/ios/">Shadowrocket / Stash</a>、<a href="/guides/android/">Clash Meta / v2rayNG</a> 快速导入。
+        </li>
+        <li>
+          <strong>AI 服务支持（参考公开资料）：</strong>{airport.aiSupport?.join("、") ?? "尚未核实"}。请将 AI 策略组切至美国、日本或新加坡落地，避开香港 IP。
+        </li>
+        <li>
+          <strong>流媒体解锁（参考公开资料）：</strong>{airport.streamingSupport?.join("、") ?? "尚未核实"}。
+        </li>
+      </ul>
+
+      <h2 id="sec-proscons">五、优点与缺点分析（编辑整理）</h2>
+      <div class="not-prose my-4 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+          <div class="font-mono text-xs font-bold text-emerald-300">+ 核心优势</div>
+          <ul class="mt-3 space-y-2 text-sm text-slate-300">
+            {airport.advantages.map((adv) => (
+              <li class="flex gap-2"><span class="text-emerald-400">✓</span><span>{adv}</span></li>
+            ))}
+          </ul>
+        </div>
+        <div class="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-5">
+          <div class="font-mono text-xs font-bold text-amber-300">! 注意事项与未核实项</div>
+          <ul class="mt-3 space-y-2 text-sm text-slate-300">
+            {airport.disadvantages.map((dis) => (
+              <li class="flex gap-2"><span class="text-amber-400">•</span><span>{dis}</span></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <h2 id="sec-fit">六、适合人群与购买前注意事项</h2>
+      <p>
+        <strong>适合人群：</strong>{airport.suitableFor.join("、")}。<br />
+        <strong>购买前检查：</strong>1. 核对设备限制（{airport.deviceLimit ?? "尚未核实"}）；2. 区分纯月付与年付折算规则；3. 使用独立邮箱密码注册。
+      </p>
+
+      <h2 id="sec-faq">七、常见问题 FAQ</h2>
+      <details class="faq-item">
+        <summary>{airport.shortName}适合长期主力还是作为备用节点？</summary>
+        <div class="faq-answer">
+          结合其 {airport.lineType} 与 ¥{airport.startingPrice}/月起资费，建议先月付实测本地电信/联通/移动晚高峰表现；重度生产力可搭配按量不限时流量包做双冗余。
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>{airport.name} 的节点流量倍率是多少？</summary>
+        <div class="faq-answer">
+          参考公开资料未逐节点列明倍率（当前标记为“尚未核实”），订阅导入客户端后可直接查看节点名称末尾倍率标注。
+        </div>
+      </details>
+
+      <h2 id="sec-source">八、数据来源与相邻机场比较</h2>
+      <p>
+        数据来源：{airport.sources.join("；")}。最后核验日期：{airport.lastVerified}。您可前往 <a href="/compare/">横向对比工具</a> 比较多家品牌，或查看相邻评测 <a href={`/review/${prevAirport.slug}/`}>{prevAirport.name}</a> 与 <a href={`/review/${nextAirport.slug}/`}>{nextAirport.name}</a>。
+      </p>
+    </article>
+
+    <aside class="space-y-5 lg:col-span-4">
+      <div class="glass-panel sticky top-24 rounded-2xl p-5">
+        <h3 class="font-mono text-xs font-bold tracking-wider text-cyan-400 uppercase">评测页导航目录</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-300">
+          <li><a href="#sec-intro" class="hover:text-cyan-300">一、机场基本介绍与协议</a></li>
+          <li><a href="#sec-plans" class="hover:text-cyan-300">二、套餐价格与每 GB 成本</a></li>
+          <li><a href="#sec-speed" class="hover:text-cyan-300">三、节点区域参考测速</a></li>
+          <li><a href="#sec-clients" class="hover:text-cyan-300">四、客户端与 AI/流媒体</a></li>
+          <li><a href="#sec-proscons" class="hover:text-cyan-300">五、优缺点全面评估</a></li>
+          <li><a href="#sec-faq" class="hover:text-cyan-300">七、购买前 FAQ</a></li>
+        </ul>
+        <div class="mt-5 border-t border-slate-800 pt-4 space-y-2 text-xs">
+          <a href={`/airport/${airport.slug}/`} class="block rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200 hover:border-cyan-400/50">
+            查看 {airport.shortName} 纯规格参数档案 →
+          </a>
+          <a href="/ranking/overall/" class="block rounded-lg border border-slate-800 px-3 py-2 text-slate-400 hover:text-cyan-300">
+            返回 14 家综合排行榜 →
+          </a>
+        </div>
+      </div>
+    </aside>
+  </main>
+</BaseLayout>

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { ROOT_DIR, SITE_ORIGIN, collectHtmlFiles } from "./lib.ts";
+import { DIST_DIR, ROOT_DIR, SITE_ORIGIN, collectHtmlFiles } from "./lib.ts";
 import { AIRPORTS } from "../src/data/airports.ts";
 
 interface ContentIssue {
@@ -9,12 +9,13 @@ interface ContentIssue {
   message: string;
 }
 
-function stripTags(html: string): string {
+function stripChromeAndTags(html: string): string {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<header[\s\S]*?<\/header>/gi, " ")
     .replace(/<footer[\s\S]*?<\/footer>/gi, " ")
+    .replace(/<div[^>]*id=["']searchModal["'][\s\S]*?<\/div>\s*<\/div>/gi, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -25,10 +26,10 @@ function main() {
   const issues: ContentIssue[] = [];
   const bodyHashes = new Map<string, string>();
 
-  // 1. Check content depth and duplicate bodies
+  // 1. Check content depth and uniqueness
   for (const file of htmlFiles) {
-    const html = fs.readFileSync(path.join(ROOT_DIR, file), "utf8");
-    const mainText = stripTags(html);
+    const html = fs.readFileSync(path.join(DIST_DIR, file), "utf8");
+    const mainText = stripChromeAndTags(html);
 
     if (mainText.length < 180) {
       issues.push({ file, message: `Page body too thin (${mainText.length} chars)` });
@@ -41,25 +42,31 @@ function main() {
     }
     bodyHashes.set(hash, file);
 
-    // Check against fabricated star ratings / fake speedtest claims
     if (/★{3,}|实测速度\s*[:：]\s*\d+\s*Mbps/i.test(mainText)) {
       issues.push({ file, message: "Detected potential fabricated star rating or unverified Mbps claim" });
     }
   }
 
-  // 2. Check src/data/airports.ts vs js/data.js parity
-  const dataJsRaw = fs.readFileSync(path.join(ROOT_DIR, "js/data.js"), "utf8");
-  for (const airport of AIRPORTS) {
-    if (!dataJsRaw.includes(`"${airport.id}"`)) {
-      issues.push({ file: "js/data.js", message: `Missing airport "${airport.id}" from src/data/airports.ts` });
-    }
-    const profileFile = path.join(ROOT_DIR, `airport/${airport.slug}/index.html`);
-    if (!fs.existsSync(profileFile)) {
-      issues.push({ file: `airport/${airport.slug}/index.html`, message: "Missing airport profile page" });
+  // 2. Check AIRPORTS parity across airport/, review/, and search-index.json
+  const searchJsonPath = path.join(DIST_DIR, "search-index.json");
+  if (!fs.existsSync(searchJsonPath)) {
+    issues.push({ file: "dist/search-index.json", message: "Missing built search-index.json" });
+  } else {
+    const searchRaw = fs.readFileSync(searchJsonPath, "utf8");
+    for (const airport of AIRPORTS) {
+      if (!searchRaw.includes(`/airport/${airport.slug}/`)) {
+        issues.push({ file: "dist/search-index.json", message: `Missing /airport/${airport.slug}/ in search index` });
+      }
+      if (!fs.existsSync(path.join(DIST_DIR, `airport/${airport.slug}/index.html`))) {
+        issues.push({ file: `airport/${airport.slug}/index.html`, message: "Missing built airport profile page" });
+      }
+      if (!fs.existsSync(path.join(DIST_DIR, `review/${airport.slug}/index.html`))) {
+        issues.push({ file: `review/${airport.slug}/index.html`, message: "Missing built review page" });
+      }
     }
   }
 
-  // 3. Check docs/keyword-map.csv targets exist
+  // 3. Check docs/keyword-map.csv targets exist in dist/
   const csvPath = path.join(ROOT_DIR, "docs/keyword-map.csv");
   if (!fs.existsSync(csvPath)) {
     issues.push({ file: "docs/keyword-map.csv", message: "Missing keyword-map.csv" });
@@ -74,8 +81,8 @@ function main() {
       }
       const rel = targetUrl.slice(SITE_ORIGIN.length).replace(/^\//, "");
       const localPath = rel === "" ? "index.html" : `${rel}index.html`;
-      if (!fs.existsSync(path.join(ROOT_DIR, localPath))) {
-        issues.push({ file: "docs/keyword-map.csv", message: `Mapped URL missing HTML file: ${localPath}` });
+      if (!fs.existsSync(path.join(DIST_DIR, localPath))) {
+        issues.push({ file: "docs/keyword-map.csv", message: `Mapped URL missing in dist/: ${localPath}` });
       }
     }
   }
@@ -88,7 +95,7 @@ function main() {
     process.exit(1);
   }
 
-  console.log(`[audit:content] PASS: Validated ${htmlFiles.length} pages, ${AIRPORTS.length} airport DB entries, and docs/keyword-map.csv.`);
+  console.log(`[audit:content] PASS: Validated ${htmlFiles.length} built pages, ${AIRPORTS.length} airport DB entries, search-index.json, and docs/keyword-map.csv.`);
 }
 
 main();

@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="页面未找到 (404)"
+  description="您访问的页面路径可能已归档或移动，可通过全站搜索或快捷入口返回 Clash梯子资讯。"
+  noindex={true}
+>
+  <main class="mx-auto flex max-w-[760px] flex-col items-center px-4 py-24 text-center sm:px-6">
+    <div class="rounded-2xl border border-cyan-400/30 bg-cyan-500/10 px-4 py-1.5 font-mono text-sm font-bold text-cyan-300">
+      HTTP 404 // ROUTE NOT FOUND
+    </div>
+    <h1 class="mt-5 text-3xl font-extrabold text-white sm:text-5xl">页面不存在或路径已变更</h1>
+    <p class="mt-4 text-sm leading-relaxed text-slate-400">
+      本站已升级至全新 Astro 静态模块化架构，旧版带后缀的静态路径可能已经自动重定向或归档至干净目录 URL。您可以使用右上角或快捷键 <code class="text-cyan-300">Ctrl + K</code> 打开极速搜索面板，检索 14 家核验机场品牌档案、深度评测、100 篇选型文章或 30 篇客户端实操教程；也可以直接通过下方推荐通道返回网站核心频道。
+    </p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="/" class="rounded-xl bg-gradient-to-r from-cyan-400 to-sky-400 px-5 py-2.5 text-sm font-bold text-slate-950">
+        返回首页
+      </a>
+      <a href="/ranking/overall/" class="rounded-xl border border-slate-700 bg-slate-900 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:border-cyan-400/50">
+        查看 14 家机场排行
+      </a>
+      <a href="/compare/" class="rounded-xl border border-slate-700 bg-slate-900 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:border-cyan-400/50">
+        横向对比工具
+      </a>
+      <a href="/guides/" class="rounded-xl border border-slate-800 bg-slate-950 px-5 py-2.5 text-sm text-slate-300 hover:text-white">
+        30 篇教程中心
+      </a>
+      <a href="/blog/" class="rounded-xl border border-slate-800 bg-slate-950 px-5 py-2.5 text-sm text-slate-300 hover:text-white">
+        100 篇精选文章
+      </a>
+    </div>
+  </main>
+</BaseLayout>

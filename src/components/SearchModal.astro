@@ -1,0 +1,162 @@
+---
+---
+
+<div
+  id="searchModal"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-label="全站极速搜索"
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/80 px-4 pt-16 backdrop-blur-md"
+>
+  <div class="glass-panel w-full max-w-2xl overflow-hidden rounded-2xl border border-cyan-500/25 shadow-2xl">
+    <div class="flex items-center gap-3 border-b border-slate-800 px-4 py-3.5">
+      <svg class="h-5 w-5 shrink-0 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="search"
+        id="siteSearchInput"
+        placeholder="输入关键词：机场名称、优惠码、Clash、ChatGPT、协议、价格..."
+        autocomplete="off"
+        class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none"
+      />
+      <button
+        type="button"
+        id="closeSearchBtn"
+        class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-300 hover:border-cyan-400/50 hover:text-white cursor-pointer"
+      >
+        ESC
+      </button>
+    </div>
+
+    <div id="siteSearchResults" class="max-h-[60vh] overflow-y-auto p-3 text-sm">
+      <div class="px-3 py-6 text-center text-xs text-slate-500">正在等待输入搜索词...</div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const modal = document.getElementById("searchModal");
+    const input = document.getElementById("siteSearchInput");
+    const resultsEl = document.getElementById("siteSearchResults");
+    const closeBtn = document.getElementById("closeSearchBtn");
+    const openBtns = document.querySelectorAll("[data-open-search]");
+    const mobileToggle = document.getElementById("mobileMenuToggle");
+    const mobileDrawer = document.getElementById("mobileNavDrawer");
+
+    let searchCache = null;
+
+    if (mobileToggle && mobileDrawer) {
+      mobileToggle.addEventListener("click", () => {
+        const isHidden = mobileDrawer.classList.toggle("hidden");
+        mobileToggle.setAttribute("aria-expanded", String(!isHidden));
+      });
+    }
+
+    async function loadIndex() {
+      if (searchCache) return searchCache;
+      try {
+        const res = await fetch("/search-index.json");
+        searchCache = await res.json();
+      } catch {
+        searchCache = [];
+      }
+      return searchCache;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderResults(items, q) {
+      if (!resultsEl) return;
+      if (!items.length) {
+        resultsEl.innerHTML = `<div class="px-3 py-8 text-center text-sm text-slate-400">未找到与 <code class="text-cyan-300">${escapeHtml(q)}</code> 匹配的结果，试试“微风”、“IEPL”、“Clash”或“ChatGPT”。</div>`;
+        return;
+      }
+      resultsEl.innerHTML = items
+        .slice(0, 18)
+        .map(
+          (item) => `
+          <a href="${escapeHtml(item.url)}" class="flex items-start justify-between gap-3 rounded-xl px-3 py-2.5 transition hover:bg-slate-800/80">
+            <div class="min-w-0">
+              <div class="truncate font-medium text-slate-100">${escapeHtml(item.title)}</div>
+              <div class="mt-0.5 truncate text-xs text-slate-400">${escapeHtml(item.description || "")}</div>
+            </div>
+            <span class="shrink-0 rounded-md border border-cyan-500/25 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] text-cyan-300">${escapeHtml(item.type)}</span>
+          </a>`
+        )
+        .join("");
+    }
+
+    async function handleSearch() {
+      const list = await loadIndex();
+      const q = (input?.value || "").trim().toLowerCase();
+      if (!q) {
+        renderResults(list.slice(0, 10), "");
+        return;
+      }
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const matched = list.filter((item) => {
+        const hay = `${item.title} ${item.type} ${item.keywords || ""} ${item.description || ""}`.toLowerCase();
+        return tokens.every((t) => hay.includes(t));
+      });
+      renderResults(matched, q);
+    }
+
+    function openModal() {
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      modal.setAttribute("aria-hidden", "false");
+      handleSearch();
+      setTimeout(() => input && input.focus(), 40);
+    }
+
+    function closeModal() {
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    openBtns.forEach((btn) => btn.addEventListener("click", openModal));
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    if (modal) {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+    }
+    if (input) input.addEventListener("input", handleSearch);
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === "Escape") {
+        closeModal();
+      }
+    });
+
+    // Global copy-to-clipboard handler for promo codes & commands
+    document.addEventListener("click", async (e) => {
+      const btn = e.target && e.target.closest("[data-copy]");
+      if (!btn) return;
+      const val = btn.getAttribute("data-copy");
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        const orig = btn.innerText;
+        btn.innerText = "已复制!";
+        setTimeout(() => {
+          btn.innerText = orig;
+        }, 1200);
+      } catch {
+        /* ignore clipboard restrictions */
+      }
+    });
+  })();
+</script>

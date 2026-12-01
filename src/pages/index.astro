@@ -1,0 +1,456 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AirportCard from "../components/AirportCard.astro";
+import RankingTable from "../components/RankingTable.astro";
+import { AIRPORTS } from "../data/airports";
+import { RANKING_META, SCENARIO_META, formatUnitPrice, getBestValueMonthlyPlan } from "../utils/airports";
+
+const blogs = await getCollection("blog");
+const guides = await getCollection("guides");
+const glossary = await getCollection("glossary");
+
+const featuredAirports = AIRPORTS.slice(0, 6);
+const featuredReviews = AIRPORTS.slice(0, 6);
+const featuredBlogs = blogs.slice(0, 6);
+const featuredGuides = guides.slice(0, 4);
+
+const faqList = [
+  {
+    q: "2026 年新手选机场推荐与梯子推荐，最该先看哪三个指标？",
+    a: "第一看月付起步门槛（建议 ¥8–¥25/月试水，不直接买未知长期年付）；第二看线路类型（IEPL/IPLC 专线通常晚高峰更稳，优于普通直连）；第三看是否兼容 Clash Verge Rev / Shadowrocket 及节点地区是否覆盖你需要的 AI 或流媒体。",
+  },
+  {
+    q: "榜单中的节点延迟（ms）和下行速率（Mbps）是本地实测吗？",
+    a: "本站已透明披露：当前 14 家机场的价格、流量、优惠码与参考站延迟/下行速率提取自 jiediantuijian.shop 公开基准；本站尚未在本地电信/联通/移动宽带下展开多周期独立复测，均在档案中严格标注为“尚未核实/参考站基准”。",
+  },
+  {
+    q: "为什么不建议把 10 元以下不限时包直接当成主力机场？",
+    a: "部分超低价套餐虽总价低但可用流量或峰值带宽受限，且不同节点若存在流量倍率，实际可用流量会打折。建议用每 GB 单价 = 套餐价 / 实际可用流量核对，并用两家不同入口架构的机场（例如微风网络搭配飞V按量备用）做冗余。",
+  },
+  {
+    q: "使用 ChatGPT、Claude 或 Gemini 对 VPN 机场节点有什么特殊要求？",
+    a: "AI 服务对出口 IP 风控与地区限制极为敏感，香港节点通常无法直接访问 OpenAI 或 Claude。应在客户端 Rule 规则中将 AI 策略组手动固定至美国、日本、新加坡或台湾洁净节点。",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Clash梯子资讯",
+    url: "https://clashtizi.cfd/",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqList.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+
+const scenarioLinks = Object.entries(SCENARIO_META);
+const lowestUnitAirport = [...AIRPORTS].sort((a, b) => {
+  const pa = getBestValueMonthlyPlan(a);
+  const pb = getBestValueMonthlyPlan(b);
+  return pa.price / pa.trafficGB - pb.price / pb.trafficGB;
+})[0];
+const lowestUnitPlan = getBestValueMonthlyPlan(lowestUnitAirport);
+---
+
+<BaseLayout
+  title="2026 中文机场推荐、高性价比机场节点排行与 VPN 梯子评测对比"
+  description="Clash梯子资讯（clashtizi.cfd）汇总 14 家核验机场资费与节点参考数据、多维排行榜、2-4 家横向对比工具、100 篇选型解析与 30 篇多端 Clash/Shadowrocket 教程。"
+  keywords={["机场推荐", "机场节点", "性价比机场", "梯子推荐", "vpn", "vpn机场", "vpn节点", "vpn推荐"]}
+  jsonLd={jsonLd}
+>
+  <!-- Section 2: Cyber Hero -->
+  <section class="relative overflow-hidden border-b border-slate-800/80 py-14 sm:py-20">
+    <div class="mx-auto grid max-w-[1200px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <div class="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-1 font-mono text-xs text-cyan-300">
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-cyan-400"></span>
+          </span>
+          <span>14 家核验机场数据库 · 每 GB 透明核算 · 2026-12 更新</span>
+        </div>
+
+        <h1 class="mt-5 text-3xl leading-[1.2] font-extrabold tracking-tight text-white sm:text-5xl">
+          2026 高性价比<span class="bg-gradient-to-r from-cyan-300 via-sky-400 to-indigo-400 bg-clip-text text-transparent">机场推荐</span>与<br class="hidden sm:inline" />
+          稳定 VPN 机场节点评测数据库
+        </h1>
+
+        <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          拒绝虚构评分与套壳推广文。我们整理 14 家机场真实月付资费、流量配额、专线架构与全端教程，帮你用“每 GB 单价 + 专线等级 + 场景适配”做出清醒选择。
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a
+            href="/ranking/overall/"
+            class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_0_25px_rgba(34,211,238,0.3)] transition hover:brightness-110"
+          >
+            查看 14 家综合排行 →
+          </a>
+          <a
+            href="/compare/"
+            class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-5 py-3 text-sm font-semibold text-slate-100 transition hover:border-cyan-400/50 hover:text-cyan-300"
+          >
+            并排对比工具 (2–4 家)
+          </a>
+          <a
+            href="/guides/"
+            class="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-slate-600 hover:text-white"
+          >
+            30 篇新手教程
+          </a>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-2">
+          <a href="/recommend/budget/" class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-300 hover:border-cyan-400/40 hover:text-cyan-300">¥4.9 起低预算</a>
+          <a href="/recommend/premium/" class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-300 hover:border-cyan-400/40 hover:text-cyan-300">IEPL/IPLC 纯专线</a>
+          <a href="/recommend/ai/" class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-300 hover:border-cyan-400/40 hover:text-cyan-300">ChatGPT / Claude 专用</a>
+          <a href="/recommend/streaming/" class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-300 hover:border-cyan-400/40 hover:text-cyan-300">Netflix 4K 解锁</a>
+        </div>
+      </div>
+
+      <!-- Telemetry Command Terminal Widget -->
+      <div class="lg:col-span-5">
+        <div class="glass-panel overflow-hidden rounded-2xl border border-cyan-500/25">
+          <div class="flex items-center justify-between border-b border-slate-800/90 bg-slate-950/90 px-4 py-2.5">
+            <div class="flex items-center gap-1.5">
+              <span class="h-2.5 w-2.5 rounded-full bg-rose-500/80"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
+            </div>
+            <span class="font-mono text-[11px] text-slate-400">telemetry://clashtizi.cfd/db</span>
+          </div>
+
+          <div class="space-y-4 p-5 font-mono text-xs">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-3">
+                <div class="text-[11px] text-slate-500">VERIFIED BRANDS</div>
+                <div class="mt-1 text-2xl font-bold text-white">{AIRPORTS.length} <span class="text-xs font-normal text-cyan-400">家品牌</span></div>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-3">
+                <div class="text-[11px] text-slate-500">LOWEST ENTRY</div>
+                <div class="mt-1 text-2xl font-bold text-emerald-300">¥4.9 <span class="text-xs font-normal text-slate-400">/月起</span></div>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-3">
+                <div class="text-[11px] text-slate-500">BEST VALUE RATE</div>
+                <div class="mt-1 text-lg font-bold text-cyan-300">{formatUnitPrice(lowestUnitPlan.price, lowestUnitPlan.trafficGB)}</div>
+                <div class="truncate text-[10px] text-slate-400">{lowestUnitAirport.shortName}</div>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-3">
+                <div class="text-[11px] text-slate-500">CONTENT INDEX</div>
+                <div class="mt-1 text-lg font-bold text-indigo-300">{blogs.length}文 · {guides.length}教程</div>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800/80 bg-slate-950/90 p-3.5 text-[11px] leading-relaxed text-slate-300">
+              <div class="text-cyan-400">$ audit --disclosure</div>
+              <p class="mt-1 font-sans text-slate-400">
+                所有套餐资费与节点延迟参考值摘自 <code class="text-cyan-300">jiediantuijian.shop</code> 公开记录；本站尚未进行本地三网连续复测，缺失档位均标明“尚未核实”。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Quick Answers Bento -->
+  <section class="mx-auto max-w-[1200px] px-4 pt-14 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="font-mono text-xs text-cyan-400">01 / QUICK DECISIONS</span>
+        <h2 class="mt-1 text-2xl font-bold text-white">搜索用户最关心的四个选型结论</h2>
+      </div>
+      <a href="/editorial-policy/" class="font-mono text-xs text-slate-400 hover:text-cyan-300">查看评审与核验准则 →</a>
+    </div>
+
+    <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div class="glass-panel rounded-2xl p-5">
+        <div class="font-mono text-xs font-bold text-cyan-400">Q1 // 新手怎么选</div>
+        <h3 class="mt-2 text-base font-bold text-white">先买 ¥8–¥20 月付档</h3>
+        <p class="mt-2 text-xs leading-relaxed text-slate-400">
+          初次使用选 <a href="/airport/breezenet/" class="text-cyan-300">微风网络 (¥8/200GB)</a> 或 <a href="/airport/feimaoyun/" class="text-cyan-300">飞猫云 (¥16/350GB)</a>，配合 <a href="/guides/clash-verge-rev/" class="text-cyan-300">Clash Verge Rev</a> 试水一个周期后再考虑年付。
+        </p>
+      </div>
+      <div class="glass-panel rounded-2xl p-5">
+        <div class="font-mono text-xs font-bold text-emerald-400">Q2 // 看什么指标</div>
+        <h3 class="mt-2 text-base font-bold text-white">线路架构优先于跑分表</h3>
+        <p class="mt-2 text-xs leading-relaxed text-slate-400">
+          专线等级（IEPL / IPLC）决定晚高峰抗丢包能力；其次看协议支持（VLESS / Trojan / SS）与设备并发上限是否够用。
+        </p>
+      </div>
+      <div class="glass-panel rounded-2xl p-5">
+        <div class="font-mono text-xs font-bold text-indigo-400">Q3 // 套餐是否划算</div>
+        <h3 class="mt-2 text-base font-bold text-white">用每 GB 单价统一换算</h3>
+        <p class="mt-2 text-xs leading-relaxed text-slate-400">
+          <code>单价 = 套餐价格 ÷ (可用流量 ÷ 倍率)</code>。严格区分纯月付、年付折算与不限时流量包，详见 <a href="/ranking/value/" class="text-cyan-300">性价比榜单</a>。
+        </p>
+      </div>
+      <div class="glass-panel rounded-2xl p-5">
+        <div class="font-mono text-xs font-bold text-amber-400">Q4 // 买前必查清单</div>
+        <h3 class="mt-2 text-base font-bold text-white">设备数 · AI 地区 · 独立密码</h3>
+        <p class="mt-2 text-xs leading-relaxed text-slate-400">
+          AI 用户切记避开香港落地；若需要高稳办公，建议“主力专线 + <a href="/airport/feiv/" class="text-cyan-300">飞V ¥29 不限时包</a>”双机场备份。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Top 6 Featured Bento Cards -->
+  <section class="mx-auto max-w-[1200px] px-4 pt-16 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="font-mono text-xs text-cyan-400">02 / CURATED PICKS</span>
+        <h2 class="mt-1 text-2xl font-bold text-white">精选热门机场推荐（Top 6 核心品牌）</h2>
+      </div>
+      <a href="/recommend/" class="text-sm font-medium text-cyan-300 hover:text-cyan-200">浏览全部场景专题 →</a>
+    </div>
+
+    <div class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {featuredAirports.map((airport, idx) => (
+        <AirportCard airport={airport} rank={idx + 1} />
+      ))}
+    </div>
+  </section>
+
+  <!-- Section 5: Interactive Filterable 14-Brand Ranking Matrix -->
+  <section class="mx-auto max-w-[1200px] px-4 pt-16 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="font-mono text-xs text-cyan-400">03 / OVERALL MATRIX</span>
+        <h2 class="mt-1 text-2xl font-bold text-white">14 家机场核验综合排行榜（#01–#14）</h2>
+        <p class="mt-1 text-sm text-slate-400">
+          支持按路线与价位实时筛选。带 * 号延迟与下行速率摘自参考站基准记录，本地三网独立复测尚未核实。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2" id="homeMatrixFilters">
+        <button type="button" data-filter="all" class="rounded-lg border border-cyan-400/50 bg-cyan-500/15 px-3 py-1.5 font-mono text-xs font-medium text-cyan-200 cursor-pointer">
+          全部 14 家
+        </button>
+        <button type="button" data-filter="special" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-300 hover:border-cyan-400/40 cursor-pointer">
+          IEPL/IPLC 专线
+        </button>
+        <button type="button" data-filter="budget" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-300 hover:border-cyan-400/40 cursor-pointer">
+          ¥20 以内月付
+        </button>
+        <button type="button" data-filter="vless" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-300 hover:border-cyan-400/40 cursor-pointer">
+          支持 VLESS
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-5" id="homeRankingMatrix">
+      <RankingTable airports={AIRPORTS} />
+    </div>
+
+    <div class="mt-4 flex flex-wrap gap-3">
+      {Object.entries(RANKING_META).map(([key, meta]) => (
+        <a href={`/ranking/${key}/`} class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-300 hover:border-cyan-400/40 hover:text-cyan-300">
+          {meta.title} →
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Section 6: 6 Scenario Portals -->
+  <section class="mx-auto max-w-[1200px] px-4 pt-16 sm:px-6">
+    <div>
+      <span class="font-mono text-xs text-cyan-400">04 / BY SCENARIO</span>
+      <h2 class="mt-1 text-2xl font-bold text-white">按使用需求直达对应推荐专题</h2>
+    </div>
+
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {scenarioLinks.map(([key, meta]) => (
+        <a
+          href={`/recommend/${key}/`}
+          class="glass-panel group rounded-2xl p-5 transition hover:border-cyan-400/45"
+        >
+          <div class="font-mono text-[11px] font-semibold text-cyan-400">{meta.badge}</div>
+          <h3 class="mt-2 text-lg font-bold text-white group-hover:text-cyan-300">{meta.title}</h3>
+          <p class="mt-2 text-xs leading-relaxed text-slate-400">{meta.summary}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Section 7: Compare Tool Banner + Section 8: Reviews -->
+  <section class="mx-auto max-w-[1200px] px-4 pt-16 sm:px-6">
+    <div class="glass-panel flex flex-col items-start justify-between gap-6 rounded-2xl border border-indigo-500/30 bg-gradient-to-r from-slate-900/90 via-indigo-950/40 to-cyan-950/30 p-6 sm:flex-row sm:items-center sm:p-8">
+      <div class="max-w-2xl">
+        <span class="font-mono text-xs font-semibold text-indigo-300">05 / SIDE-BY-SIDE COMPARE WORKBENCH</span>
+        <h2 class="mt-1.5 text-2xl font-bold text-white">举棋不定？打开 2–4 家机场横向参数对比台</h2>
+        <p class="mt-2 text-sm text-slate-300">
+          同屏高亮最低每 GB 成本、香港最低参考延迟、协议兼容、AI 支持与设备限制，全部实时读取统一数据源。
+        </p>
+      </div>
+      <a
+        href="/compare/"
+        class="shrink-0 rounded-xl bg-indigo-500 px-5 py-3 text-sm font-bold text-white shadow-[0_0_25px_rgba(99,102,241,0.35)] transition hover:bg-indigo-400"
+      >
+        立即打开对比工具 →
+      </a>
+    </div>
+
+    <div class="mt-14">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="font-mono text-xs text-cyan-400">06 / DEEP REVIEWS</span>
+          <h2 class="mt-1 text-2xl font-bold text-white">独立品牌深度评测</h2>
+        </div>
+        <a href="/review/" class="text-sm font-medium text-cyan-300 hover:text-cyan-200">全部 14 篇深度评测 →</a>
+      </div>
+
+      <div class="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {featuredReviews.map((a) => (
+          <a href={`/review/${a.slug}/`} class="glass-panel group rounded-2xl p-5 transition hover:border-cyan-400/40">
+            <div class="flex items-center justify-between font-mono text-[11px] text-slate-400">
+              <span>{a.lineType}</span>
+              <span class="text-cyan-300">¥{a.startingPrice}/月起</span>
+            </div>
+            <h3 class="mt-2 text-base font-bold text-white group-hover:text-cyan-300">
+              {a.name} 如何？套餐、流量与节点评测
+            </h3>
+            <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-400">{a.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 9 & 10: Guides + Glossary -->
+  <section class="mx-auto grid max-w-[1200px] gap-8 px-4 pt-16 sm:px-6 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <span class="font-mono text-xs text-cyan-400">07 / GUIDES CENTER</span>
+          <h2 class="mt-1 text-2xl font-bold text-white">多系统客户端教程中心</h2>
+        </div>
+        <a href="/guides/" class="text-sm font-medium text-cyan-300 hover:text-cyan-200">全部 {guides.length} 篇教程 →</a>
+      </div>
+
+      <div class="mt-5 grid gap-3 sm:grid-cols-2">
+        {featuredGuides.map((g) => (
+          <a href={`/guides/${g.id}/`} class="glass-panel group rounded-2xl p-4 transition hover:border-cyan-400/40">
+            <span class="font-mono text-[11px] text-emerald-300">{g.data.platform}</span>
+            <h3 class="mt-1.5 text-sm font-bold text-white group-hover:text-cyan-300">{g.data.title}</h3>
+            <p class="mt-1.5 line-clamp-2 text-xs text-slate-400">{g.data.description}</p>
+          </a>
+        ))}
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a href="/guides/windows/" class="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-1.5 font-mono text-xs text-slate-300 hover:text-cyan-300">Windows</a>
+        <a href="/guides/macos/" class="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-1.5 font-mono text-xs text-slate-300 hover:text-cyan-300">macOS</a>
+        <a href="/guides/ios/" class="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-1.5 font-mono text-xs text-slate-300 hover:text-cyan-300">iOS 小火箭</a>
+        <a href="/guides/android/" class="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-1.5 font-mono text-xs text-slate-300 hover:text-cyan-300">Android</a>
+        <a href="/guides/openwrt-openclash/" class="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-1.5 font-mono text-xs text-slate-300 hover:text-cyan-300">OpenWrt 软路由</a>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <span class="font-mono text-xs text-cyan-400">08 / GLOSSARY</span>
+          <h2 class="mt-1 text-2xl font-bold text-white">核心术语知识百科</h2>
+        </div>
+        <a href="/glossary/" class="text-sm font-medium text-cyan-300 hover:text-cyan-200">全部词条 →</a>
+      </div>
+
+      <div class="mt-5 space-y-2.5">
+        {glossary.map((term) => (
+          <a href={`/glossary/${term.id}/`} class="glass-panel flex items-center justify-between gap-3 rounded-xl px-4 py-3 transition hover:border-cyan-400/40">
+            <div>
+              <div class="text-sm font-semibold text-white">{term.data.title}</div>
+              <div class="mt-0.5 text-xs text-slate-400">{term.data.category}</div>
+            </div>
+            <span class="font-mono text-xs text-cyan-400">→</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 11: Latest Blog Posts -->
+  <section class="mx-auto max-w-[1200px] px-4 pt-16 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="font-mono text-xs text-cyan-400">09 / KNOWLEDGE FEED</span>
+        <h2 class="mt-1 text-2xl font-bold text-white">精选选型文章与深度专题</h2>
+      </div>
+      <a href="/blog/" class="text-sm font-medium text-cyan-300 hover:text-cyan-200">浏览全部 {blogs.length} 篇文章 →</a>
+    </div>
+
+    <div class="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {featuredBlogs.map((b) => (
+        <a href={`/blog/${b.id}/`} class="glass-panel group rounded-2xl p-5 transition hover:border-cyan-400/40">
+          <div class="flex items-center justify-between font-mono text-[11px] text-slate-400">
+            <span class="text-cyan-300">{b.data.category}</span>
+            <span>{b.data.updatedAt}</span>
+          </div>
+          <h3 class="mt-2 text-base font-bold text-white group-hover:text-cyan-300">{b.data.title}</h3>
+          <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-400">{b.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Section 12: FAQ -->
+  <section class="mx-auto max-w-[1200px] px-4 pt-16 sm:px-6">
+    <div>
+      <span class="font-mono text-xs text-cyan-400">10 / FAQ</span>
+      <h2 class="mt-1 text-2xl font-bold text-white">机场与 VPN 节点高频常见问题</h2>
+    </div>
+
+    <div class="mt-5 grid gap-3 md:grid-cols-2">
+      {faqList.map((f) => (
+        <details class="glass-panel rounded-2xl p-5">
+          <summary class="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
+          <p class="mt-3 text-xs leading-relaxed text-slate-300">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const filterWrap = document.getElementById("homeMatrixFilters");
+      const tableWrap = document.getElementById("homeRankingMatrix");
+      if (!filterWrap || !tableWrap) return;
+
+      filterWrap.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-filter]");
+        if (!btn) return;
+        const mode = btn.getAttribute("data-filter");
+
+        filterWrap.querySelectorAll("button").forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? "rounded-lg border border-cyan-400/50 bg-cyan-500/15 px-3 py-1.5 font-mono text-xs font-medium text-cyan-200 cursor-pointer"
+            : "rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-300 hover:border-cyan-400/40 cursor-pointer";
+        });
+
+        tableWrap.querySelectorAll("tbody tr").forEach((row) => {
+          const proto = row.getAttribute("data-protocol") || "";
+          const line = row.getAttribute("data-line") || "";
+          const price = Number(row.getAttribute("data-price") || "999");
+
+          let show = true;
+          if (mode === "special") show = line.includes("专线");
+          else if (mode === "budget") show = price <= 20;
+          else if (mode === "vless") show = proto.includes("VLESS");
+
+          row.style.display = show ? "" : "none";
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

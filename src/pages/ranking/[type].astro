@@ -1,0 +1,91 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import RankingTable from "../../components/RankingTable.astro";
+import { RANKING_META, getRankedAirports, type RankingType } from "../../utils/airports";
+
+export function getStaticPaths() {
+  const keys = Object.keys(RANKING_META) as RankingType[];
+  return keys.map((type) => ({
+    params: { type },
+    props: { type },
+  }));
+}
+
+interface Props {
+  type: RankingType;
+}
+
+const { type } = Astro.props;
+const meta = RANKING_META[type];
+const ranked = getRankedAirports(type);
+const allTabs = Object.entries(RANKING_META) as Array<[RankingType, (typeof RANKING_META)[RankingType]]>;
+---
+
+<BaseLayout title={meta.seoTitle} description={meta.description}>
+  <section class="border-b border-slate-800/80 py-10">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+      <nav class="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-400">
+        <a href="/" class="hover:text-cyan-300">首页</a>
+        <span>/</span>
+        <a href="/ranking/" class="hover:text-cyan-300">机场排行榜</a>
+        <span>/</span>
+        <span class="text-cyan-300">{meta.title}</span>
+      </nav>
+
+      <div class="mt-4 inline-flex rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 font-mono text-xs text-cyan-300">
+        {meta.badge}
+      </div>
+      <h1 class="mt-3 text-3xl font-extrabold text-white sm:text-4xl">{meta.title}</h1>
+      <p class="mt-2 max-w-3xl text-sm text-slate-300">{meta.description}</p>
+
+      <div class="mt-5 flex flex-wrap gap-2">
+        {allTabs.map(([key, item]) => (
+          <a
+            href={`/ranking/${key}/`}
+            class={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+              key === type
+                ? "bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-400/40"
+                : "border border-slate-800 bg-slate-900/70 text-slate-400 hover:text-white"
+            }`}
+          >
+            {item.title}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <main class="mx-auto max-w-[1200px] space-y-10 px-4 py-10 sm:px-6">
+    <div class="glass-panel rounded-2xl border-l-4 border-l-cyan-400 p-5">
+      <div class="font-mono text-xs font-bold text-cyan-300">RANKING METHODOLOGY / 排名依据</div>
+      <p class="mt-1.5 text-sm text-slate-200">{meta.rule}</p>
+      <p class="mt-1 text-xs text-slate-400">
+        数据来源：jiediantuijian.shop 公开套餐与参考节点延迟（2026-12）。本站未开展三网本地复测，不限时/未知年付总额及梯子云 500GB 未公布报价均不冒充月付参与计算。
+      </p>
+    </div>
+
+    <RankingTable airports={ranked} showValueUnit={type === "value"} />
+
+    <section class="grid gap-4 md:grid-cols-2">
+      {ranked.map((a, idx) => (
+        <div class="glass-panel rounded-2xl p-5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-white">
+              <span class="mr-2 font-mono text-cyan-400">#{String(idx + 1).padStart(2, "0")}</span>
+              <a href={`/airport/${a.slug}/`} class="hover:text-cyan-300">{a.name}</a>
+            </h2>
+            <span class="font-mono text-xs text-emerald-300">{a.billingSummary}</span>
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-slate-400">{a.description}</p>
+          <div class="mt-3 flex flex-wrap gap-3 font-mono text-[11px] text-cyan-300">
+            <a href={`/review/${a.slug}/`} class="hover:underline">独立评测 →</a>
+            <a href={`/airport/${a.slug}/`} class="hover:underline">详细档案 →</a>
+            <a href={a.affiliateUrl} target="_blank" rel="noopener noreferrer nofollow sponsored" class="text-amber-300 hover:underline">
+              官网查看 ↗
+            </a>
+          </div>
+        </div>
+      ))}
+    </section>
+  </main>
+</BaseLayout>

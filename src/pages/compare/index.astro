@@ -1,0 +1,248 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { AIRPORTS } from "../../data/airports";
+import { formatUnitPrice, getLowestMonthlyPlan } from "../../utils/airports";
+
+const defaultCompare = AIRPORTS.slice(0, 3);
+const serializedAirports = AIRPORTS.map((a) => {
+  const low = getLowestMonthlyPlan(a);
+  return {
+    id: a.id,
+    name: a.name,
+    shortName: a.shortName,
+    slug: a.slug,
+    startingPrice: a.startingPrice,
+    planSummary: `${low.name} ¥${low.price}/${low.trafficGB}GB`,
+    unitPriceVal: Number((low.price / low.trafficGB).toFixed(4)),
+    unitPriceStr: formatUnitPrice(low.price, low.trafficGB),
+    lineType: a.lineType,
+    protocols: a.protocols.join(" / "),
+    regions: a.regions.join("、"),
+    deviceLimit: a.deviceLimit || "尚未核实",
+    hkLatency: a.benchmarkNodes[0].latencyMs,
+    hkSpeed: a.benchmarkNodes[0].speedMbps,
+    aiSupport: a.aiSupport?.join("、") || "尚未核实",
+    streamingSupport: a.streamingSupport?.join("、") || "尚未核实",
+    couponCode: a.couponCode || "无",
+    advantage: a.advantages[0],
+    disadvantage: a.disadvantages[0],
+    affiliateUrl: a.affiliateUrl,
+  };
+});
+---
+
+<BaseLayout
+  title="2026 机场横向对比工具（2–4 家参数、价格、每 GB 成本并排比较）"
+  description="在线选择 2 至 4 家核验机场品牌横向对比起步价格、月付流量、每 GB 成本、IEPL/IPLC 线路、节点参考速度、设备限制与 AI/流媒体解锁。"
+  keywords={["机场对比", "梯子比较", "微风网络对比隐形人", "机场横向测评"]}
+>
+  <section class="border-b border-slate-800/80 py-10">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+      <div class="font-mono text-xs text-cyan-400">WORKBENCH / 2–4 BRANDS MATRIX</div>
+      <h1 class="mt-2 text-3xl font-extrabold text-white sm:text-4xl">机场横向参数对比台</h1>
+      <p class="mt-2 max-w-3xl text-sm text-slate-300">
+        自由勾选 2 至 4 家机场并排比较。最低每 GB 成本与最低香港参考延迟会自动高亮，所有数据与统一数据库完全同步。
+      </p>
+    </div>
+  </section>
+
+  <main class="mx-auto max-w-[1200px] space-y-8 px-4 py-10 sm:px-6">
+    <!-- Brand Selector Pills -->
+    <section class="glass-panel rounded-2xl p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="font-mono text-xs font-semibold text-slate-300">
+          已选 <span id="selectedCountBadge" class="text-cyan-300">3</span> / 4 家对比品牌：
+        </div>
+        <button type="button" id="resetCompareBtn" class="font-mono text-xs text-slate-400 hover:text-cyan-300 cursor-pointer">
+          重置默认前三家 ↺
+        </button>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2" id="compareSelector">
+        {serializedAirports.map((a, idx) => {
+          const isSelected = idx < 3;
+          return (
+            <button
+              type="button"
+              data-compare-id={a.id}
+              class={`rounded-xl border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                isSelected
+                  ? "border-cyan-400 bg-cyan-500/20 text-cyan-200"
+                  : "border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500"
+              }`}
+            >
+              #{idx + 1} {a.shortName} (¥{a.startingPrice})
+            </button>
+          );
+        })}
+      </div>
+      <p id="compareHint" class="mt-2.5 hidden font-mono text-xs text-amber-300"></p>
+    </section>
+
+    <!-- SSR Default Compare Table (Enhanced Dynamically) -->
+    <div id="compareTableContainer" class="table-wrap shadow-2xl">
+      <table class="cyber-table">
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            {defaultCompare.map((a) => (
+              <th>{a.name}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="font-mono text-xs text-slate-400">起步月付</td>
+            {defaultCompare.map((a) => (
+              <td class="font-mono font-bold text-cyan-300">¥{a.startingPrice}/月</td>
+            ))}
+          </tr>
+          <tr>
+            <td class="font-mono text-xs text-slate-400">主力入门方案</td>
+            {defaultCompare.map((a) => {
+              const low = getLowestMonthlyPlan(a);
+              return <td>{low.name} ¥{low.price}/{low.trafficGB}GB</td>;
+            })}
+          </tr>
+          <tr>
+            <td class="font-mono text-xs text-slate-400">线路类型</td>
+            {defaultCompare.map((a) => (
+              <td>{a.lineType}</td>
+            ))}
+          </tr>
+          <tr>
+            <td class="font-mono text-xs text-slate-400">支持协议</td>
+            {defaultCompare.map((a) => (
+              <td class="font-mono text-xs">{a.protocols.join(" / ")}</td>
+            ))}
+          </tr>
+          <tr>
+            <td class="font-mono text-xs text-slate-400">设备并发限制</td>
+            {defaultCompare.map((a) => (
+              <td>{a.deviceLimit}</td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script is:inline define:vars={{ serializedAirports }}>
+    (() => {
+      const container = document.getElementById("compareTableContainer");
+      const selector = document.getElementById("compareSelector");
+      const countEl = document.getElementById("selectedCountBadge");
+      const hintEl = document.getElementById("compareHint");
+      const resetBtn = document.getElementById("resetCompareBtn");
+      if (!container || !selector) return;
+
+      let selectedIds = ["breezenet", "muguang", "feimaoyun"];
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function render() {
+        if (countEl) countEl.textContent = String(selectedIds.length);
+        selector.querySelectorAll("button[data-compare-id]").forEach((btn) => {
+          const id = btn.getAttribute("data-compare-id");
+          const on = selectedIds.includes(id);
+          btn.className = on
+            ? "rounded-xl border border-cyan-400 bg-cyan-500/20 px-3 py-1.5 text-xs font-medium text-cyan-200 transition cursor-pointer"
+            : "rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 transition cursor-pointer";
+        });
+
+        const items = selectedIds.map((id) => serializedAirports.find((x) => x.id === id)).filter(Boolean);
+        if (items.length < 2) {
+          container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">请至少选择 <strong>2 家</strong> 机场以生成横向并排比较矩阵。</div>`;
+          return;
+        }
+
+        const minUnit = Math.min(...items.map((x) => x.unitPriceVal));
+        const minLat = Math.min(...items.map((x) => x.hkLatency));
+
+        const rows = [
+          ["起步月付价格", (a) => `<span class="font-mono font-bold text-cyan-300">¥${a.startingPrice}/月</span>`],
+          ["主力入门套餐", (a) => esc(a.planSummary)],
+          [
+            "每 GB 单价核算",
+            (a) =>
+              `<span class="font-mono ${a.unitPriceVal === minUnit ? "font-bold text-emerald-300" : "text-slate-200"}">${esc(a.unitPriceStr)}${
+                a.unitPriceVal === minUnit ? " (当前最低)" : ""
+              }</span>`,
+          ],
+          ["线路架构", (a) => esc(a.lineType)],
+          ["传输协议", (a) => `<span class="font-mono text-xs">${esc(a.protocols)}</span>`],
+          [
+            "香港参考延迟 / 速率*",
+            (a) =>
+              `<span class="font-mono ${a.hkLatency === minLat ? "font-bold text-emerald-300" : "text-sky-300"}">${a.hkLatency}ms</span> / ${a.hkSpeed}Mbps`,
+          ],
+          ["设备限制", (a) => esc(a.deviceLimit)],
+          ["优惠码", (a) => (a.couponCode !== "无" ? `<code class="text-amber-300">${esc(a.couponCode)}</code>` : "暂无公开")],
+          ["AI 服务支持", (a) => `<span class="text-xs">${esc(a.aiSupport)}</span>`],
+          ["流媒体解锁", (a) => `<span class="text-xs">${esc(a.streamingSupport)}</span>`],
+          ["节点覆盖地区", (a) => `<span class="text-xs text-slate-300">${esc(a.regions)}</span>`],
+          ["主要优点", (a) => `<span class="text-xs text-emerald-200">+ ${esc(a.advantage)}</span>`],
+          ["注意事项", (a) => `<span class="text-xs text-amber-200">! ${esc(a.disadvantage)}</span>`],
+          [
+            "直达操作",
+            (a) =>
+              `<div class="flex flex-wrap gap-1.5 font-mono text-[11px]"><a href="${esc(a.affiliateUrl)}" target="_blank" rel="noopener noreferrer nofollow sponsored" class="rounded border border-cyan-400/40 bg-cyan-500/15 px-2.5 py-1 text-cyan-200">官网 ↗</a><a href="/review/${esc(a.slug)}/" class="rounded border border-slate-700 px-2.5 py-1 text-slate-200">评测</a></div>`,
+          ],
+        ];
+
+        container.innerHTML = `
+          <table class="cyber-table">
+            <thead>
+              <tr>
+                <th>对比维度</th>
+                ${items.map((a) => `<th><a href="/airport/${esc(a.slug)}/" class="text-white hover:text-cyan-300">${esc(a.name)}</a></th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows
+                .map(
+                  ([label, fn]) => `
+                <tr>
+                  <td class="font-mono text-xs text-slate-400 whitespace-nowrap">${esc(label)}</td>
+                  ${items.map((a) => `<td>${fn(a)}</td>`).join("")}
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>`;
+      }
+
+      selector.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-compare-id]");
+        if (!btn) return;
+        const id = btn.getAttribute("data-compare-id");
+        if (hintEl) hintEl.classList.add("hidden");
+
+        if (selectedIds.includes(id)) {
+          selectedIds = selectedIds.filter((x) => x !== id);
+        } else if (selectedIds.length >= 4) {
+          if (hintEl) {
+            hintEl.textContent = "最多同时并排比较 4 家机场，请先取消勾选其中 1 家再添加。";
+            hintEl.classList.remove("hidden");
+          }
+          return;
+        } else {
+          selectedIds.push(id);
+        }
+        render();
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          selectedIds = ["breezenet", "muguang", "feimaoyun"];
+          if (hintEl) hintEl.classList.add("hidden");
+          render();
+        });
+      }
+
+      render();
+    })();
+  </script>
+</BaseLayout>

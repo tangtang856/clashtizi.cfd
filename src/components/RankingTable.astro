@@ -1,0 +1,115 @@
+---
+import type { Airport } from "../data/airports";
+import { formatUnitPrice, getBestValueMonthlyPlan, getHongKongRef, getLowestMonthlyPlan } from "../utils/airports";
+
+interface Props {
+  airports: Airport[];
+  showValueUnit?: boolean;
+}
+
+const { airports, showValueUnit = false } = Astro.props;
+---
+
+<div class="table-wrap shadow-2xl">
+  <table class="cyber-table">
+    <thead>
+      <tr>
+        <th>排名</th>
+        <th>机场品牌</th>
+        <th>起步月付 / 优惠码</th>
+        <th>主力流量配额</th>
+        <th>{showValueUnit ? "每 GB 成本核算" : "每 GB / 线路类型"}</th>
+        <th>香港参考延迟 / 速率*</th>
+        <th>适合人群</th>
+        <th>直达与档案</th>
+      </tr>
+    </thead>
+    <tbody>
+      {airports.map((a, idx) => {
+        const low = getLowestMonthlyPlan(a);
+        const valPlan = showValueUnit ? getBestValueMonthlyPlan(a) : low;
+        const hk = getHongKongRef(a);
+        return (
+          <tr data-protocol={a.protocols.join(",")} data-line={a.lineType} data-price={a.startingPrice}>
+            <td>
+              <span class="inline-flex rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-xs font-bold text-cyan-300">
+                #{String(idx + 1).padStart(2, "0")}
+              </span>
+            </td>
+            <td>
+              <a href={`/airport/${a.slug}/`} class="font-semibold text-white hover:text-cyan-300">
+                {a.name}
+              </a>
+              <div class="mt-0.5 font-mono text-[11px] text-slate-400">
+                {a.protocols.join(" · ")}
+              </div>
+            </td>
+            <td>
+              <span class="font-mono font-bold text-cyan-300">¥{a.startingPrice}/月</span>
+              {a.couponCode && (
+                <button
+                  type="button"
+                  data-copy={a.couponCode}
+                  class="ml-1.5 rounded border border-amber-400/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] text-amber-300 hover:bg-amber-500/20 cursor-pointer"
+                >
+                  {a.couponCode}
+                </button>
+              )}
+              <div class="mt-0.5 text-[11px] text-slate-400">{valPlan.name}</div>
+            </td>
+            <td class="font-mono text-xs text-slate-200">
+              {valPlan.trafficGB} GB
+              <div class="text-[11px] text-slate-400">{a.deviceLimit ?? "尚未核实"}</div>
+            </td>
+            <td>
+              <span class="font-mono text-xs font-semibold text-emerald-300">
+                {formatUnitPrice(valPlan.price, valPlan.trafficGB)}
+              </span>
+              <div class="mt-0.5 text-[11px] text-slate-400">{a.lineType}</div>
+            </td>
+            <td>
+              <div class="flex items-center gap-2 font-mono text-xs">
+                <span class="text-emerald-300">{hk.latencyMs}ms</span>
+                <span class="text-slate-600">/</span>
+                <span class="text-sky-300">{hk.speedMbps} Mbps</span>
+              </div>
+              <div class="mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-slate-800">
+                <div
+                  class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400"
+                  style={`width: ${Math.min(100, Math.round((hk.speedMbps / 900) * 100))}%`}
+                ></div>
+              </div>
+            </td>
+            <td class="max-w-[180px] text-xs text-slate-300">
+              {a.suitableFor[0]}
+            </td>
+            <td>
+              <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+                <a
+                  href={a.affiliateUrl}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow sponsored"
+                  class="rounded border border-cyan-400/35 bg-cyan-500/15 px-2 py-1 text-cyan-200 hover:bg-cyan-500/25"
+                >
+                  官网
+                </a>
+                <a
+                  href={`/airport/${a.slug}/`}
+                  class="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-slate-300 hover:border-slate-500"
+                >
+                  档案
+                </a>
+                <a
+                  href={`/review/${a.slug}/`}
+                  class="rounded border border-slate-800 bg-slate-950 px-2 py-1 text-slate-400 hover:text-white"
+                >
+                  评测
+                </a>
+              </div>
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>
