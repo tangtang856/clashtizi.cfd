@@ -47,23 +47,29 @@ function main() {
     }
   }
 
-  // 2. Check AIRPORTS parity across airport/, review/, and search-index.json
+  // 2. Check AIRPORTS parity across airport/, review/, search-index.json, search-data.js, and root mirror
   const searchJsonPath = path.join(DIST_DIR, "search-index.json");
-  if (!fs.existsSync(searchJsonPath)) {
-    issues.push({ file: "dist/search-index.json", message: "Missing built search-index.json" });
+  const searchJsPath = path.join(DIST_DIR, "search-data.js");
+  if (!fs.existsSync(searchJsonPath) || !fs.existsSync(searchJsPath)) {
+    issues.push({ file: "dist/search-index.json", message: "Missing built search-index.json or search-data.js" });
   } else {
     const searchRaw = fs.readFileSync(searchJsonPath, "utf8");
+    const searchJsRaw = fs.readFileSync(searchJsPath, "utf8");
     for (const airport of AIRPORTS) {
-      if (!searchRaw.includes(`/airport/${airport.slug}/`)) {
-        issues.push({ file: "dist/search-index.json", message: `Missing /airport/${airport.slug}/ in search index` });
+      const expectedTarget = `airport/${airport.slug}/index.html`;
+      if (!searchRaw.includes(expectedTarget) || !searchJsRaw.includes(expectedTarget)) {
+        issues.push({ file: "dist/search-index.json", message: `Missing ${expectedTarget} in search index` });
       }
-      if (!fs.existsSync(path.join(DIST_DIR, `airport/${airport.slug}/index.html`))) {
-        issues.push({ file: `airport/${airport.slug}/index.html`, message: "Missing built airport profile page" });
+      if (!fs.existsSync(path.join(DIST_DIR, expectedTarget))) {
+        issues.push({ file: expectedTarget, message: "Missing built airport profile page" });
       }
       if (!fs.existsSync(path.join(DIST_DIR, `review/${airport.slug}/index.html`))) {
         issues.push({ file: `review/${airport.slug}/index.html`, message: "Missing built review page" });
       }
     }
+  }
+  if (!fs.existsSync(path.join(ROOT_DIR, "index.html"))) {
+    issues.push({ file: "index.html", message: "Missing mirrored root index.html for local file:// entry" });
   }
 
   // 3. Check docs/keyword-map.csv targets exist in dist/

@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && tsx scripts/postbuild-relative.ts",
     "preview": "astro preview",
     "audit:seo": "tsx scripts/audit-seo.ts",
     "audit:links": "tsx scripts/check-links.ts",

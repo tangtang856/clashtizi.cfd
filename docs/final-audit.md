@@ -3,7 +3,7 @@
 > 验收日期：2026-12-01  
 > 主域名：`https://clashtizi.cfd`  
 > 仓库：`https://github.com/tangtang856/clashtizi.cfd`  
-> 技术框架：**Astro 5 + Tailwind CSS v4 + TypeScript + Astro Content Collections + `@astrojs/sitemap`**  
+> 技术框架：**Astro 5 + Tailwind CSS v4 + TypeScript + Astro Content Collections + `@astrojs/sitemap`**（配合构建后全站相对路径重写与根目录镜像，同时兼容 Cloudflare Pages 与本地 `file://` 双击直接打开）  
 > 视觉体系：深色极客风（Dark Slate + Neon Cyan / Indigo 协议与遥测质感，频道差异化布局）  
 > 品牌数据库：14 家指定机场品牌（含专属推广参数，资费提取自 `https://jiediantuijian.shop`）  
 > 内容规模：100 篇独立博客文章（`src/content/blog/`）+ 30 篇多端实操教程（`src/content/guides/`）+ 5 篇术语百科 + 28 个品牌档案与评测页
@@ -20,7 +20,7 @@
 | 唯一 `<h1>` 检查 | `npm run audit:seo` | **PASS** | 187 个页面均有且仅有 1 个非空 `<h1>` |
 | Canonical 规范校验 | `npm run audit:seo` | **PASS** | 186 个可索引页面 Canonical 均严格匹配 `https://clashtizi.cfd/.../` |
 | Robots Meta 校验 | `npm run audit:seo` | **PASS** | 正常页为 `index, follow`，`404.html` 为 `noindex, follow` |
-| 站内链接与静态资源解析 | `npm run audit:links` | **PASS** | 验证 `dist/` 共 187 个 HTML 文件中的 **10,758 处**站内链接、静态 CSS/SVG 资源与锚点全部存在 |
+| 站内链接与静态资源解析（`file://` 相对路径） | `npm run audit:links` | **PASS** | 验证 `dist/` 共 187 个 HTML 文件中的 **10,758+ 处**相对路径链接、静态 CSS/SVG/JS 资源与锚点全部存在且无 `/` 开头路径 |
 | 空白页面与重复正文检查 | `npm run audit:content` | **PASS** | 187 个构建页面无空白页、无重复正文哈希 |
 | 未替换变量 / `localhost` 残留 | `npm run audit:seo` | **PASS** | 0 处 `{{...}}`，无 `href`/`src`/`content` 含 `localhost` 或 `127.0.0.1` |
 | Sitemap 完整性与排重 | `npm run audit:seo` | **PASS** | `@astrojs/sitemap` 生成 `sitemap-index.xml` -> `sitemap-0.xml` 收录全部 186 个正式 URL，自动排除 `404.html` |

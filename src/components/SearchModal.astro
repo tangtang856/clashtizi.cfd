@@ -56,10 +56,19 @@
       });
     }
 
+    const rootPrefix = (() => {
+      const r = document.documentElement.getAttribute("data-root") || "./";
+      return r.endsWith("/") ? r : `${r}/`;
+    })();
+
     async function loadIndex() {
       if (searchCache) return searchCache;
+      if (Array.isArray(window.__CLASHTIZI_SEARCH__)) {
+        searchCache = window.__CLASHTIZI_SEARCH__;
+        return searchCache;
+      }
       try {
-        const res = await fetch("/search-index.json");
+        const res = await fetch(`${rootPrefix}search-index.json`);
         searchCache = await res.json();
       } catch {
         searchCache = [];
@@ -81,7 +90,7 @@
         .slice(0, 18)
         .map(
           (item) => `
-          <a href="${escapeHtml(item.url)}" class="flex items-start justify-between gap-3 rounded-xl px-3 py-2.5 transition hover:bg-slate-800/80">
+          <a href="${escapeHtml(rootPrefix + String(item.url).replace(/^\/+/, ""))}" class="flex items-start justify-between gap-3 rounded-xl px-3 py-2.5 transition hover:bg-slate-800/80">
             <div class="min-w-0">
               <div class="truncate font-medium text-slate-100">${escapeHtml(item.title)}</div>
               <div class="mt-0.5 truncate text-xs text-slate-400">${escapeHtml(item.description || "")}</div>

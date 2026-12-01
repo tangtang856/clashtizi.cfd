@@ -9,24 +9,6 @@ interface LinkError {
   reason: string;
 }
 
-function resolveDistTarget(htmlFileRel: string, cleanTarget: string): string | null {
-  if (cleanTarget.startsWith("/")) {
-    const trimmed = cleanTarget.replace(/^\/+/, "");
-    const direct = path.join(DIST_DIR, trimmed);
-    if (fs.existsSync(direct) && fs.statSync(direct).isFile()) return direct;
-    const asIndex = path.join(DIST_DIR, trimmed, "index.html");
-    if (fs.existsSync(asIndex) && fs.statSync(asIndex).isFile()) return asIndex;
-    return null;
-  }
-
-  const baseDir = path.dirname(path.join(DIST_DIR, htmlFileRel));
-  const resolved = path.resolve(baseDir, cleanTarget);
-  if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) return resolved;
-  const resolvedIdx = path.join(resolved, "index.html");
-  if (fs.existsSync(resolvedIdx) && fs.statSync(resolvedIdx).isFile()) return resolvedIdx;
-  return null;
-}
-
 function main() {
   const htmlFiles = collectHtmlFiles();
   const errors: LinkError[] = [];
@@ -62,6 +44,16 @@ function main() {
 
       totalChecked += 1;
 
+      if (rawTarget.startsWith("/")) {
+        errors.push({
+          file,
+          attr,
+          target: rawTarget,
+          reason: "Root-absolute path forbidden after postbuild (must be relative for file:// compatibility)",
+        });
+        continue;
+      }
+
       if (rawTarget.startsWith("#")) {
         const frag = rawTarget.slice(1);
         if (frag && !ids.has(frag)) {
@@ -72,9 +64,10 @@ function main() {
 
       const [relPart, frag] = rawTarget.split("#");
       const cleanPath = relPart.split("?")[0];
-      const resolvedFile = resolveDistTarget(file, cleanPath);
+      const baseDir = path.dirname(path.join(DIST_DIR, file));
+      const directResolved = path.resolve(baseDir, cleanPath);
 
-      if (!resolvedFile) {
+      if (!fs.existsSync(directResolved)) {
         errors.push({
           file,
           attr,
@@ -83,6 +76,18 @@ function main() {
         });
         continue;
       }
+
+      if (fs.statSync(directResolved).isDirectory()) {
+        errors.push({
+          file,
+          attr,
+          target: rawTarget,
+          reason: "Links must target an explicit .html file (directory links fail under file://)",
+        });
+        continue;
+      }
+
+      const resolvedFile = directResolved;
 
       if (frag && resolvedFile.endsWith(".html")) {
         const targetHtml = fs.readFileSync(resolvedFile, "utf8");

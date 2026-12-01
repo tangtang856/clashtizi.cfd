@@ -138,6 +138,11 @@ const serializedAirports = AIRPORTS.map((a) => {
 
       let selectedIds = ["breezenet", "muguang", "feimaoyun"];
 
+      const rootPrefix = (() => {
+        const r = document.documentElement.getAttribute("data-root") || "./";
+        return r.endsWith("/") ? r : `${r}/`;
+      })();
+
       function esc(s) {
         return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
       }
@@ -188,7 +193,7 @@ const serializedAirports = AIRPORTS.map((a) => {
           [
             "直达操作",
             (a) =>
-              `<div class="flex flex-wrap gap-1.5 font-mono text-[11px]"><a href="${esc(a.affiliateUrl)}" target="_blank" rel="noopener noreferrer nofollow sponsored" class="rounded border border-cyan-400/40 bg-cyan-500/15 px-2.5 py-1 text-cyan-200">官网 ↗</a><a href="/review/${esc(a.slug)}/" class="rounded border border-slate-700 px-2.5 py-1 text-slate-200">评测</a></div>`,
+              `<div class="flex flex-wrap gap-1.5 font-mono text-[11px]"><a href="${esc(a.affiliateUrl)}" target="_blank" rel="noopener noreferrer nofollow sponsored" class="rounded border border-cyan-400/40 bg-cyan-500/15 px-2.5 py-1 text-cyan-200">官网 ↗</a><a href="${esc(rootPrefix)}review/${esc(a.slug)}/index.html" class="rounded border border-slate-700 px-2.5 py-1 text-slate-200">评测</a></div>`,
           ],
         ];
 
@@ -197,7 +202,7 @@ const serializedAirports = AIRPORTS.map((a) => {
             <thead>
               <tr>
                 <th>对比维度</th>
-                ${items.map((a) => `<th><a href="/airport/${esc(a.slug)}/" class="text-white hover:text-cyan-300">${esc(a.name)}</a></th>`).join("")}
+                ${items.map((a) => `<th><a href="${esc(rootPrefix)}airport/${esc(a.slug)}/index.html" class="text-white hover:text-cyan-300">${esc(a.name)}</a></th>`).join("")}
               </tr>
             </thead>
             <tbody>
