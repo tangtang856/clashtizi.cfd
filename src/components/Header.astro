@@ -49,6 +49,18 @@ const navItems = [
     <div class="flex items-center gap-2">
       <button
         type="button"
+        data-open-contact
+        class="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400 hover:bg-cyan-500/20 hover:text-white cursor-pointer"
+        aria-label="打开联络我们窗口"
+      >
+        <svg class="h-3.5 w-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        <span>联络我们</span>
+      </button>
+
+      <button
+        type="button"
         data-open-search
         class="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-300 cursor-pointer"
         aria-label="打开站内搜索"
