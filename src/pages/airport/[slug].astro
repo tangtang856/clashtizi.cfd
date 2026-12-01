@@ -1,21 +1,38 @@
 ---
+import { getCollection, type CollectionEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import SequentialNav from "../../components/SequentialNav.astro";
 import { AIRPORTS, type Airport } from "../../data/airports";
 import { formatUnitPrice, getBillingLabel, getLowestMonthlyPlan } from "../../utils/airports";
+import { getRelatedContentForAirport } from "../../utils/internalLinks";
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
+  const allPosts = (await getCollection("blog")).sort((a, b) => a.id.localeCompare(b.id));
+  const allGuides = (await getCollection("guides")).sort((a, b) => a.id.localeCompare(b.id));
   return AIRPORTS.map((airport, idx) => ({
     params: { slug: airport.slug },
-    props: { airport, rank: idx + 1 },
+    props: {
+      airport,
+      rank: idx + 1,
+      prevAirport: AIRPORTS[(idx - 1 + AIRPORTS.length) % AIRPORTS.length],
+      nextAirport: AIRPORTS[(idx + 1) % AIRPORTS.length],
+      allPosts,
+      allGuides,
+    },
   }));
 }
 
 interface Props {
   airport: Airport;
   rank: number;
+  prevAirport: Airport;
+  nextAirport: Airport;
+  allPosts: CollectionEntry<"blog">[];
+  allGuides: CollectionEntry<"guides">[];
 }
 
-const { airport, rank } = Astro.props;
+const { airport, rank, prevAirport, nextAirport, allPosts, allGuides } = Astro.props;
+const { matchedPosts, recommendedGuides } = getRelatedContentForAirport(airport, allPosts, allGuides);
 const lowPlan = getLowestMonthlyPlan(airport);
 const minSpeed = Math.min(...airport.benchmarkNodes.map((n) => n.speedMbps));
 const maxSpeed = Math.max(...airport.benchmarkNodes.map((n) => n.speedMbps));
@@ -245,6 +262,44 @@ const jsonLd = {
       </div>
     </section>
 
+    <!-- Internal Links: Brand Reviews, Comparisons & Setup Guides -->
+    <section class="grid gap-5 md:grid-cols-2">
+      <div class="glass-panel rounded-2xl p-5">
+        <div class="font-mono text-xs font-bold text-cyan-300">本站关联深度文章与对比</div>
+        <ul class="mt-3 space-y-2 text-xs">
+          {matchedPosts.length > 0 ? (
+            matchedPosts.map((p) => (
+              <li>
+                <a href={`/blog/${p.id}/`} class="block rounded-lg bg-slate-950/75 px-3 py-2 text-slate-200 hover:text-cyan-300">
+                  → {p.data.title}
+                </a>
+              </li>
+            ))
+          ) : (
+            <li>
+              <a href="/blog/how-to-choose-airport/" class="block rounded-lg bg-slate-950/75 px-3 py-2 text-slate-200 hover:text-cyan-300">
+                → 2026 新手选机场最全核心指标攻略
+              </a>
+            </li>
+          )}
+        </ul>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-5">
+        <div class="font-mono text-xs font-bold text-emerald-300">导入配置与客户端教程</div>
+        <ul class="mt-3 space-y-2 text-xs">
+          {recommendedGuides.map((g) => (
+            <li>
+              <a href={`/guides/${g.id}/`} class="flex items-center justify-between rounded-lg bg-slate-950/75 px-3 py-2 text-slate-200 hover:text-cyan-300">
+                <span class="truncate pr-2">{g.data.title}</span>
+                <span class="shrink-0 font-mono text-slate-500">{g.data.platform} →</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
     <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-xs text-slate-400">
       <span>信息来源：{airport.sources.join("；")}</span>
       <div class="flex gap-3">
@@ -252,5 +307,17 @@ const jsonLd = {
         <a href={`/review/${airport.slug}/`} class="text-cyan-300 hover:underline">阅读详细文字评测 →</a>
       </div>
     </div>
+
+    <SequentialNav
+      prevTitle={`${prevAirport.name} 档案`}
+      prevHref={`/airport/${prevAirport.slug}/`}
+      prevLabel="上一家机场档案"
+      nextTitle={`${nextAirport.name} 档案`}
+      nextHref={`/airport/${nextAirport.slug}/`}
+      nextLabel="下一家机场档案"
+      hubTitle="14 家综合排行"
+      hubHref="/ranking/overall/"
+      indexText={`BRAND #${String(rank).padStart(2, "0")} / ${AIRPORTS.length}`}
+    />
   </main>
 </BaseLayout>

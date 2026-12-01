@@ -1,0 +1,79 @@
+---
+interface Props {
+  prevTitle: string;
+  prevHref: string;
+  prevLabel?: string;
+  nextTitle: string;
+  nextHref: string;
+  nextLabel?: string;
+  hubTitle: string;
+  hubHref: string;
+  indexText?: string;
+}
+
+const {
+  prevTitle,
+  prevHref,
+  prevLabel = "上一篇",
+  nextTitle,
+  nextHref,
+  nextLabel = "下一篇",
+  hubTitle,
+  hubHref,
+  indexText,
+} = Astro.props;
+---
+
+<nav aria-label="连续阅读与上下篇跳转" class="mt-10 border-t border-slate-800/90 pt-7">
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-slate-400">
+    <span>连续导览 {indexText ? `// ${indexText}` : ""}</span>
+    <span class="hidden sm:inline text-slate-500">支持键盘 ← / → 方向键快速切换上/下一篇</span>
+  </div>
+
+  <div class="grid gap-3 md:grid-cols-12">
+    <a
+      href={prevHref}
+      data-seq-prev
+      class="glass-panel group flex flex-col justify-center rounded-2xl p-4 transition hover:border-slate-500 md:col-span-5"
+    >
+      <span class="font-mono text-[11px] text-slate-400 group-hover:text-cyan-300">← {prevLabel}</span>
+      <span class="mt-1 line-clamp-2 text-sm font-semibold text-slate-200 group-hover:text-white">{prevTitle}</span>
+    </a>
+
+    <a
+      href={hubHref}
+      class="glass-panel flex flex-col items-center justify-center rounded-2xl px-3 py-3 text-center font-mono text-xs text-slate-300 transition hover:border-cyan-400/50 hover:text-cyan-300 md:col-span-2"
+    >
+      <span>☰ 目录</span>
+      <span class="mt-1 text-[10px] text-slate-500">{hubTitle}</span>
+    </a>
+
+    <a
+      href={nextHref}
+      data-seq-next
+      class="glass-panel group flex flex-col justify-center rounded-2xl border-cyan-500/30 bg-cyan-500/5 p-4 text-left transition hover:border-cyan-400 hover:bg-cyan-500/10 md:col-span-5 md:text-right"
+    >
+      <span class="font-mono text-[11px] font-bold text-cyan-300">{nextLabel} →</span>
+      <span class="mt-1 line-clamp-2 text-sm font-bold text-white group-hover:text-cyan-200">{nextTitle}</span>
+    </a>
+  </div>
+</nav>
+
+<script is:inline>
+  (() => {
+    if (window.__seqKeyBound) return;
+    window.__seqKeyBound = true;
+    document.addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowRight") {
+        const nextLink = document.querySelector("[data-seq-next]");
+        if (nextLink) window.location.href = nextLink.getAttribute("href");
+      } else if (e.key === "ArrowLeft") {
+        const prevLink = document.querySelector("[data-seq-prev]");
+        if (prevLink) window.location.href = prevLink.getAttribute("href");
+      }
+    });
+  })();
+</script>

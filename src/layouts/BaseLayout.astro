@@ -68,6 +68,34 @@ const schemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     <script is:inline defer src="/search-data.js"></script>
     <SearchModal />
 
+    <button
+      type="button"
+      id="backToTopBtn"
+      aria-label="返回页面顶部"
+      class="fixed right-5 bottom-5 z-40 hidden h-10 w-10 items-center justify-center rounded-xl border border-cyan-400/40 bg-slate-900/90 font-mono text-sm font-bold text-cyan-300 shadow-lg backdrop-blur transition hover:border-cyan-300 hover:bg-cyan-500/20 cursor-pointer"
+    >
+      ↑
+    </button>
+
+    <script is:inline>
+      (() => {
+        const topBtn = document.getElementById("backToTopBtn");
+        if (!topBtn) return;
+        const toggleTop = () => {
+          if (window.scrollY > 360) {
+            topBtn.classList.remove("hidden");
+            topBtn.classList.add("flex");
+          } else {
+            topBtn.classList.add("hidden");
+            topBtn.classList.remove("flex");
+          }
+        };
+        window.addEventListener("scroll", toggleTop, { passive: true });
+        topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+        toggleTop();
+      })();
+    </script>
+
     {showProgress && (
       <script is:inline>
         (() => {

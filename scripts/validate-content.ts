@@ -45,6 +45,21 @@ function main() {
     if (/★{3,}|实测速度\s*[:：]\s*\d+\s*Mbps/i.test(mainText)) {
       issues.push({ file, message: "Detected potential fabricated star rating or unverified Mbps claim" });
     }
+
+    const isSequentialDetail =
+      (file.startsWith("blog/") ||
+        file.startsWith("guides/") ||
+        file.startsWith("glossary/") ||
+        file.startsWith("airport/") ||
+        file.startsWith("review/")) &&
+      file !== "blog/index.html" &&
+      file !== "guides/index.html" &&
+      file !== "glossary/index.html" &&
+      file !== "review/index.html";
+
+    if (isSequentialDetail && (!html.includes("data-seq-next") || !html.includes("data-seq-prev"))) {
+      issues.push({ file, message: "Missing sequential Prev/Next article navigation links (data-seq-prev / data-seq-next)" });
+    }
   }
 
   // 2. Check AIRPORTS parity across airport/, review/, search-index.json, search-data.js, and root mirror

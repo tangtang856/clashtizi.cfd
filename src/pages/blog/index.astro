@@ -43,7 +43,7 @@ const categories = Array.from(new Set(posts.map((p) => p.data.category)));
 
   <main class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
     <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3" id="blogListGrid">
-      {posts.map((post) => (
+      {posts.map((post, idx) => (
         <a
           href={`/blog/${post.id}/`}
           data-cat={post.data.category}
@@ -52,7 +52,7 @@ const categories = Array.from(new Set(posts.map((p) => p.data.category)));
         >
           <div>
             <div class="flex items-center justify-between font-mono text-[11px]">
-              <span class="text-cyan-300">{post.data.category}</span>
+              <span class="text-cyan-300">#{String(idx + 1).padStart(3, "0")} · {post.data.category}</span>
               <span class="text-slate-500">{post.data.updatedAt}</span>
             </div>
             <h2 class="mt-2.5 text-base font-bold text-white group-hover:text-cyan-300">{post.data.title}</h2>
