@@ -37,10 +37,16 @@ function main() {
       seenTitles.set(titles[0], file);
     }
 
-    // 2. Meta description check
+    // 2. Meta description check & Brand keywords (TDK) check
     const descMatch = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i);
     if (!descMatch || !descMatch[1].trim()) {
       issues.push({ file, message: "Missing or empty meta description" });
+    }
+    if ((file.startsWith("airport/") || file.startsWith("review/")) && file !== "review/index.html") {
+      const kwMatch = html.match(/<meta\s+name=["']keywords["']\s+content=["']([^"']*)["']/i);
+      if (!kwMatch || !kwMatch[1].trim()) {
+        issues.push({ file, message: "Missing or empty meta keywords (TDK)" });
+      }
     }
 
     // 3. Exactly one H1

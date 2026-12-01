@@ -13,7 +13,7 @@
 | 检查项 | 执行命令 / 工具 | 状态 | 实际检查结果 |
 | :--- | :--- | :--- | :--- |
 | 缺失 / 重复 `<title>` | `npm run audit:seo` | **PASS** | 67 个 HTML 页面均具备唯一且非空的 `<title>` |
-| 缺失 Meta Description | `npm run audit:seo` | **PASS** | 67 个 HTML 页面均具备独立 `description` |
+| 缺失 Meta Description 与品牌 TDK Keywords | `npm run audit:seo` | **PASS** | 67 个 HTML 页面均具备独立 `description`；全部 28 个品牌档案与评测页均配置完整 TDK（`title`/`description`/`keywords`） |
 | 唯一 `<h1>` 检查 | `npm run audit:seo` | **PASS** | 67 个页面均有且仅有 1 个非空 `<h1>` |
 | Canonical 规范校验 | `npm run audit:seo` | **PASS** | 66 个可索引页面 Canonical 均严格匹配 `https://clashtizi.cfd/...` |
 | Robots Meta 校验 | `npm run audit:seo` | **PASS** | 正常页为 `index, follow`，`404.html` 为 `noindex, follow` |
