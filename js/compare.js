@@ -12,7 +12,7 @@
 
   if (!chipsWrap || !tableWrap) return;
 
-  var selectedIds = ["breezenet", "feiv", "yinxingren"];
+  var selectedIds = ["breezenet", "muguang", "feimaoyun"];
 
   function escapeHtml(str) {
     return String(str)
@@ -184,7 +184,7 @@
 
   if (resetBtn) {
     resetBtn.addEventListener("click", function () {
-      selectedIds = ["breezenet", "feiv", "yinxingren"];
+      selectedIds = ["breezenet", "muguang", "feimaoyun"];
       renderChips();
       renderTable();
     });
