@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-root="../../">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>开发者拉取 GitHub 仓库与 Docker 镜像加速的代理避坑清单 | Clash梯子资讯</title>
+  <meta name="description" content="解决 `git clone` 报错 `Failed to connect to github.com port 443` 以及 Docker Desktop 拉镜像依然慢的问题，理清守护进程代理作用域。" />
+  <meta name="keywords" content="GitHub clone加速,Docker拉镜像走代理,Git代理超时,开发者机场" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://clashtizi.cfd/blog/docker-github-clone-speed/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="开发者拉取 GitHub 仓库与 Docker 镜像加速的代理避坑清单 | Clash梯子资讯" />
+  <meta property="og:description" content="解决 `git clone` 报错 `Failed to connect to github.com port 443` 以及 Docker Desktop 拉镜像依然慢的问题，理清守护进程代理作用域。" />
+  <meta property="og:url" content="https://clashtizi.cfd/blog/docker-github-clone-speed/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "开发者必备：GitHub Clone 与 Docker Pull 走机场代理提速避坑",
+    "datePublished": "2026-12-01",
+    "dateModified": "2026-12-01",
+    "mainEntityOfPage": "https://clashtizi.cfd/blog/docker-github-clone-speed/",
+    "publisher": { "@type": "Organization", "name": "Clash梯子资讯" }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-logo" href="../../index.html"><span class="brand-mark">CT</span><span>Clash梯子资讯</span><span class="brand-domain">clashtizi.cfd</span></a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="../../index.html">首页</a>
+        <a href="../../recommend/budget/index.html">机场推荐</a>
+        <a href="../../ranking/overall/index.html">机场排行</a>
+        <a href="../../review/index.html">机场评测</a>
+        <a href="../../compare/index.html">机场对比</a>
+        <a href="../../guides/index.html">使用教程</a>
+        <a class="active" href="../index.html">博客文章</a>
+      </nav>
+      <div class="header-actions"><button type="button" class="icon-btn" data-open-search>搜索</button><button type="button" class="icon-btn menu-toggle" id="menuToggleBtn" aria-expanded="false" aria-controls="mobileDrawer">菜单</button></div>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="移动端导航">
+      <a href="../../index.html">首页</a><a href="../../recommend/budget/index.html">机场推荐</a><a href="../../ranking/overall/index.html">机场排行</a><a href="../../review/index.html">机场评测</a><a href="../../compare/index.html">机场对比</a><a href="../../guides/index.html">使用教程</a><a class="active" href="../index.html">博客文章</a>
+    </nav>
+  </header>
+
+  <section class="page-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航"><a href="../../index.html">首页</a><span>/</span><a href="../index.html">博客文章</a><span>/</span><span>AI 与出海办公</span></nav>
+      <h1>开发者必备：GitHub Clone 与 Docker Pull 走机场代理提速避坑</h1>
+      <div class="page-meta-bar"><span>专栏分类：AI 与出海办公</span><span>发布日期：2026-12-01</span><span>更新日期：2026-12-01</span></div>
+    </div>
+  </section>
+
+  <main class="container article-layout">
+    <article class="prose">
+      <div class="callout">
+        <div class="callout-title">终端设置了 http_proxy，为什么 `docker pull` 还是不走代理？</div>
+        <p style="margin:0;">因为 Docker 拉取镜像是由后台常驻的 **Docker Daemon（守护进程）** 发起的，而不是当前命令行 Shell 进程！所以在终端里 `export http_proxy` 对 `docker pull` 无效，必须在 Docker Desktop 设置的 Proxies 面板或 systemd 服务文件里配置。</p>
+      </div>
+
+      <h2>一、Git 与 Docker 代理常见误区</h2>
+      <p>避开以下三类高频错误，即可顺畅同步代码和容器镜像：</p>
+      <ul>
+        <li>SSH 方式 `git@github.com` 不走 `http.proxy`：请改用 HTTPS 克隆并配代理，或直接开启客户端 TUN 模式。</li>
+        <li>Docker Desktop 填写代理地址时，应填 `http://127.0.0.1:7890`（或由 GUI 默认映射），同时关闭 Clash 中影响私有镜像仓库的错误拦截。</li>
+        <li>注意拉取动辄数 GB 的基础镜像会消耗机场月度配额，频繁重装镜像建议配 200GB–500GB 套餐。</li>
+      </ul>
+
+      <h2>延伸阅读与选型入口</h2>
+      <p>欢迎结合 <a href="../../ranking/overall/index.html">14 家机场综合核验榜单</a>、<a href="../../compare/index.html">机场参数横向对比工具</a> 与 <a href="../../guides/index.html">30 篇客户端教程</a> 做进一步比对。相邻文章：<a href="../remote-work-zoom-teams/index.html">跨国远程会议（Zoom / Teams / Google Meet）如何选节点不卡顿</a> · <a href="../huggingface-model-download/index.html">下载 HuggingFace 开源大模型权重时，如何防止一晚上耗光机场月流量</a>。</p>
+    </article>
+
+    <aside class="sidebar">
+      <div class="sidebar-box">
+        <h3>相关专题与阅读</h3>
+        <ul class="sidebar-list">
+          <li><a href="../../guides/git-npm-proxy/index.html">Git/npm/Docker 代理配置教程</a></li>
+          <li><a href="../../guides/linux-clash/index.html">Linux 命令行配置教程</a></li>
+          <li><a href="../how-to-pick-for-ai-devs/index.html">程序员与 AI 选型指南</a></li>
+          <li><a href="../index.html">查看全部 100 篇文章目录</a></li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>© 2026 Clash梯子资讯 (clashtizi.cfd) · <a href="../../editorial-policy/index.html">编辑政策</a> · <a href="../../disclaimer/index.html">免责声明</a></span>
+        <span><a href="../../sitemap-index.xml">Sitemap</a></span>
+      </div>
+    </div>
+  </footer>
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="站内搜索">
+    <div class="search-dialog">
+      <div class="search-input-row"><input type="search" id="siteSearchInput" placeholder="搜索机场、教程、协议或故障排查..." autocomplete="off" /><button type="button" class="btn btn-outline btn-sm" id="closeSearchBtn">关闭</button></div>
+      <div class="search-results" id="siteSearchResults"></div>
+    </div>
+  </div>
+  <script defer src="../../js/data.js"></script>
+  <script defer src="../../js/main.js"></script>
+</body>
+</html>

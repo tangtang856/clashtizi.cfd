@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-root="../../">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MacBook 开启 TUN 模式后耗电变快？优化规则与 DNS 缓存设置 | Clash梯子资讯</title>
+  <meta name="description" content="为苹果 MacBook 用户排查代理客户端异常耗电的原因：ARM 原生包核查、按需开启 TUN 模式与关闭过于高频的后台延迟测速。" />
+  <meta name="keywords" content="MacBook挂梯子耗电,macOS Clash发热,Mac Apple Silicon客户端" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://clashtizi.cfd/blog/macos-battery-drain-fix/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="MacBook 开启 TUN 模式后耗电变快？优化规则与 DNS 缓存设置 | Clash梯子资讯" />
+  <meta property="og:description" content="为苹果 MacBook 用户排查代理客户端异常耗电的原因：ARM 原生包核查、按需开启 TUN 模式与关闭过于高频的后台延迟测速。" />
+  <meta property="og:url" content="https://clashtizi.cfd/blog/macos-battery-drain-fix/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "MacBook 挂机场后发热掉电明显？macOS 客户端省电与架构优化技巧",
+    "datePublished": "2026-12-01",
+    "dateModified": "2026-12-01",
+    "mainEntityOfPage": "https://clashtizi.cfd/blog/macos-battery-drain-fix/",
+    "publisher": { "@type": "Organization", "name": "Clash梯子资讯" }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-logo" href="../../index.html"><span class="brand-mark">CT</span><span>Clash梯子资讯</span><span class="brand-domain">clashtizi.cfd</span></a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="../../index.html">首页</a>
+        <a href="../../recommend/budget/index.html">机场推荐</a>
+        <a href="../../ranking/overall/index.html">机场排行</a>
+        <a href="../../review/index.html">机场评测</a>
+        <a href="../../compare/index.html">机场对比</a>
+        <a href="../../guides/index.html">使用教程</a>
+        <a class="active" href="../index.html">博客文章</a>
+      </nav>
+      <div class="header-actions"><button type="button" class="icon-btn" data-open-search>搜索</button><button type="button" class="icon-btn menu-toggle" id="menuToggleBtn" aria-expanded="false" aria-controls="mobileDrawer">菜单</button></div>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="移动端导航">
+      <a href="../../index.html">首页</a><a href="../../recommend/budget/index.html">机场推荐</a><a href="../../ranking/overall/index.html">机场排行</a><a href="../../review/index.html">机场评测</a><a href="../../compare/index.html">机场对比</a><a href="../../guides/index.html">使用教程</a><a class="active" href="../index.html">博客文章</a>
+    </nav>
+  </header>
+
+  <section class="page-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航"><a href="../../index.html">首页</a><span>/</span><a href="../index.html">博客文章</a><span>/</span><span>故障排查与运维</span></nav>
+      <h1>MacBook 挂机场后发热掉电明显？macOS 客户端省电与架构优化技巧</h1>
+      <div class="page-meta-bar"><span>专栏分类：故障排查与运维</span><span>发布日期：2026-12-01</span><span>更新日期：2026-12-01</span></div>
+    </div>
+  </section>
+
+  <main class="container article-layout">
+    <article class="prose">
+      <div class="callout">
+        <div class="callout-title">M 系列 Mac 务必安装 `arm64 / aarch64` 原生包，日常浏览关掉不必要的 TUN</div>
+        <p style="margin:0;">如果你在 M1/M2/M3/M4 芯片 MacBook 上误装了 Intel x64 版客户端（通过 Rosetta 2 转译运行），或者开启了全天候高强度 TUN 虚拟网卡接管加上每几分钟一次全节点测速，续航就会肉眼可见地缩短。</p>
+      </div>
+
+      <h2>一、Mac 端三项立竿见影的省电设置</h2>
+      <p>照着检查一遍，续航体验立刻回到正常水平：</p>
+      <ul>
+        <li>确认安装包架构：打开活动监视器看进程“种类”一栏，M 系列电脑应显示 `Apple` 而不是 `Intel`。</li>
+        <li>非命令行开发时优先使用系统代理：外出移动办公只刷网页和用 ChatGPT 时，关闭 TUN 开关仅保留系统代理即可大幅减负。</li>
+        <li>拉长测速间隔与订阅更新周期：避免后台每隔 60 秒对几十个节点频繁发包测速。</li>
+      </ul>
+
+      <h2>延伸阅读与选型入口</h2>
+      <p>欢迎结合 <a href="../../ranking/overall/index.html">14 家机场综合核验榜单</a>、<a href="../../compare/index.html">机场参数横向对比工具</a> 与 <a href="../../guides/index.html">30 篇客户端教程</a> 做进一步比对。相邻文章：<a href="../windows-proxy-port-conflict/index.html">Clash 启动报错端口 7890 被占用或虚拟网卡驱动被拦截怎么办？</a> · <a href="../android-5g-wifi-switch-drop/index.html">安卓手机切 Wi-Fi / 5G 移动网络时梯子短暂卡死怎么优化？</a>。</p>
+    </article>
+
+    <aside class="sidebar">
+      <div class="sidebar-box">
+        <h3>相关专题与阅读</h3>
+        <ul class="sidebar-list">
+          <li><a href="../../guides/macos/index.html">macOS 客户端配置教程</a></li>
+          <li><a href="../../guides/tun-mode-setup/index.html">TUN 虚拟网卡开启教程</a></li>
+          <li><a href="../../guides/flclash-guide/index.html">FlClash 多端客户端教程</a></li>
+          <li><a href="../index.html">查看全部 100 篇文章目录</a></li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>© 2026 Clash梯子资讯 (clashtizi.cfd) · <a href="../../editorial-policy/index.html">编辑政策</a> · <a href="../../disclaimer/index.html">免责声明</a></span>
+        <span><a href="../../sitemap-index.xml">Sitemap</a></span>
+      </div>
+    </div>
+  </footer>
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="站内搜索">
+    <div class="search-dialog">
+      <div class="search-input-row"><input type="search" id="siteSearchInput" placeholder="搜索机场、教程、协议或故障排查..." autocomplete="off" /><button type="button" class="btn btn-outline btn-sm" id="closeSearchBtn">关闭</button></div>
+      <div class="search-results" id="siteSearchResults"></div>
+    </div>
+  </div>
+  <script defer src="../../js/data.js"></script>
+  <script defer src="../../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-root="../../">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Android v2rayNG 配置教程：订阅导入、分应用代理与节点切换 | Clash梯子资讯</title>
+  <meta name="description" content="安卓手机轻量客户端 v2rayNG 使用指南：涵盖通用订阅导入、分应用代理白名单、绕过局域网与大陆地址设置及后台保活技巧。" />
+  <meta name="keywords" content="v2rayNG教程,安卓v2rayNG,v2rayNG分应用代理,安卓梯子配置" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://clashtizi.cfd/guides/v2rayng-android/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Android v2rayNG 配置教程：订阅导入、分应用代理与节点切换 | Clash梯子资讯" />
+  <meta property="og:description" content="安卓手机轻量客户端 v2rayNG 使用指南：涵盖通用订阅导入、分应用代理白名单、绕过局域网与大陆地址设置及后台保活技巧。" />
+  <meta property="og:url" content="https://clashtizi.cfd/guides/v2rayng-android/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Android v2rayNG 客户端订阅导入与分应用代理教程",
+    "datePublished": "2026-12-01",
+    "dateModified": "2026-12-01",
+    "mainEntityOfPage": "https://clashtizi.cfd/guides/v2rayng-android/",
+    "publisher": { "@type": "Organization", "name": "Clash梯子资讯" }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-logo" href="../../index.html"><span class="brand-mark">CT</span><span>Clash梯子资讯</span><span class="brand-domain">clashtizi.cfd</span></a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="../../index.html">首页</a>
+        <a href="../../recommend/budget/index.html">机场推荐</a>
+        <a href="../../ranking/overall/index.html">机场排行</a>
+        <a href="../../review/index.html">机场评测</a>
+        <a href="../../compare/index.html">机场对比</a>
+        <a class="active" href="../index.html">使用教程</a>
+        <a href="../../blog/index.html">博客文章</a>
+      </nav>
+      <div class="header-actions"><button type="button" class="icon-btn" data-open-search>搜索</button><button type="button" class="icon-btn menu-toggle" id="menuToggleBtn" aria-expanded="false" aria-controls="mobileDrawer">菜单</button></div>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="移动端导航">
+      <a href="../../index.html">首页</a><a href="../../recommend/budget/index.html">机场推荐</a><a href="../../ranking/overall/index.html">机场排行</a><a href="../../review/index.html">机场评测</a><a href="../../compare/index.html">机场对比</a><a class="active" href="../index.html">使用教程</a><a href="../../blog/index.html">博客文章</a>
+    </nav>
+  </header>
+
+  <section class="page-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航"><a href="../../index.html">首页</a><span>/</span><a href="../index.html">使用教程</a><span>/</span><span>Android v2rayNG 客户端订阅导入与分应用代理教程</span></nav>
+      <h1>Android v2rayNG 客户端订阅导入与分应用代理教程</h1>
+      <div class="page-meta-bar"><span>分类：移动端配置</span><span>适用平台：Android 8.0+</span><span>更新日期：2026-12-01</span></div>
+    </div>
+  </section>
+
+  <main class="container article-layout">
+    <article class="prose">
+      <div class="callout">
+        <div class="callout-title">为什么安卓备机用户偏爱 v2rayNG？</div>
+        <p style="margin:0;">v2rayNG 界面极简、后台内存占用低且对通用订阅链接兼容性极佳，配合电池白名单几乎不会无故掉线，适合无忧、灵猫、飞V 等兼容 V2Ray/Trojan 协议的机场。</p>
+      </div>
+
+      <h2>一、标准配置操作步骤</h2>
+      <ol>
+        <li>安装官方开源发布的 v2rayNG APK（现代手机选 arm64-v8a 版本）。</li>
+        <li>点击左上角菜单进入“订阅分组设置”，点击右上角 + 号，填入机场备注并粘贴通用订阅地址保存。</li>
+        <li>返回主界面，点击右上角菜单选择“更新订阅”，待节点刷出后点击右上角“真连接测试”筛出低延迟节点。</li>
+        <li>选中节点点击右下角启动按钮（首次需授权创建 VPN 连接）；随后在“设置 → 分应用代理”中仅勾选需要代理的海外应用或设置绕过国内银行/支付 App。</li>
+      </ol>
+
+      <h2>二、关键注意事项与优化建议</h2>
+      <ul>
+        <li>务必在“设置 → 路由设置”确认预定义规则为“绕过局域网及大陆地址”，避免打开国内视频网站白白消耗机场流量。</li>
+        <li>在国产安卓定制系统（MIUI/ColorOS/OriginOS）中，把 v2rayNG 设为“无限制后台用电”并锁定最近任务卡片。</li>
+      </ul>
+
+      <h2>三、常见问题解答</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>v2rayNG 支持导入 Clash 的 YAML 订阅链接吗？</summary>
+          <div class="faq-answer">不支持直接解析 Clash 专用 YAML 配置文件。请去机场后台复制“通用订阅 / V2Ray 订阅”，或改用支持 Clash 格式的 FlClash / Clash Meta for Android。</div>
+        </details>
+      </div>
+
+      <h2>四、延伸学习与机场搭配参考</h2>
+      <p>尚未购买订阅链接可先浏览 <a href="../../recommend/beginner/index.html">新手入门梯子推荐</a> 或 <a href="../../ranking/overall/index.html">14 家机场综合排行榜</a>；继续阅读相邻教程：<a href="../v2rayn-windows/index.html">Windows v2rayN 客户端安装与机场订阅配置教程</a> · <a href="../flclash-guide/index.html">FlClash 跨平台 ClashMeta 客户端配置与使用教程</a>。</p>
+    </article>
+
+    <aside class="sidebar">
+      <div class="sidebar-box">
+        <h3>关联教程与资料</h3>
+        <ul class="sidebar-list">
+          <li><a href="../android/index.html">Android Clash Meta 教程</a></li>
+          <li><a href="../flclash-guide/index.html">FlClash 多端客户端教程</a></li>
+          <li><a href="../../airport/feiv/index.html">飞V 机场资料档案</a></li>
+          <li><a href="../index.html">返回 30 篇教程总目录</a></li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>© 2026 Clash梯子资讯 (clashtizi.cfd) · <a href="../../editorial-policy/index.html">编辑政策</a> · <a href="../../disclaimer/index.html">免责声明</a></span>
+        <span><a href="../../sitemap-index.xml">Sitemap</a></span>
+      </div>
+    </div>
+  </footer>
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="站内搜索">
+    <div class="search-dialog">
+      <div class="search-input-row"><input type="search" id="siteSearchInput" placeholder="搜索机场、教程、协议或故障排查..." autocomplete="off" /><button type="button" class="btn btn-outline btn-sm" id="closeSearchBtn">关闭</button></div>
+      <div class="search-results" id="siteSearchResults"></div>
+    </div>
+  </div>
+  <script defer src="../../js/data.js"></script>
+  <script defer src="../../js/main.js"></script>
+</body>
+</html>

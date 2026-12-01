@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-root="../../">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>规则模式（Rule）和全局模式（Global）有什么区别？日常该开哪个 | Clash梯子资讯</title>
+  <meta name="description" content="新手最常误触的模式开关对比：详细解释 Rule 分流、Global 全局代理与 Direct 直连模式的工作逻辑与流量影响。" />
+  <meta name="keywords" content="Clash规则模式和全局模式区别,Rule和Global哪个好,Clash直连模式" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://clashtizi.cfd/blog/split-tunneling-rule-vs-global/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="规则模式（Rule）和全局模式（Global）有什么区别？日常该开哪个 | Clash梯子资讯" />
+  <meta property="og:description" content="新手最常误触的模式开关对比：详细解释 Rule 分流、Global 全局代理与 Direct 直连模式的工作逻辑与流量影响。" />
+  <meta property="og:url" content="https://clashtizi.cfd/blog/split-tunneling-rule-vs-global/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Clash 规则模式（Rule）vs 全局模式（Global）：日常到底该开哪一个？",
+    "datePublished": "2026-12-01",
+    "dateModified": "2026-12-01",
+    "mainEntityOfPage": "https://clashtizi.cfd/blog/split-tunneling-rule-vs-global/",
+    "publisher": { "@type": "Organization", "name": "Clash梯子资讯" }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-logo" href="../../index.html"><span class="brand-mark">CT</span><span>Clash梯子资讯</span><span class="brand-domain">clashtizi.cfd</span></a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="../../index.html">首页</a>
+        <a href="../../recommend/budget/index.html">机场推荐</a>
+        <a href="../../ranking/overall/index.html">机场排行</a>
+        <a href="../../review/index.html">机场评测</a>
+        <a href="../../compare/index.html">机场对比</a>
+        <a href="../../guides/index.html">使用教程</a>
+        <a class="active" href="../index.html">博客文章</a>
+      </nav>
+      <div class="header-actions"><button type="button" class="icon-btn" data-open-search>搜索</button><button type="button" class="icon-btn menu-toggle" id="menuToggleBtn" aria-expanded="false" aria-controls="mobileDrawer">菜单</button></div>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="移动端导航">
+      <a href="../../index.html">首页</a><a href="../../recommend/budget/index.html">机场推荐</a><a href="../../ranking/overall/index.html">机场排行</a><a href="../../review/index.html">机场评测</a><a href="../../compare/index.html">机场对比</a><a href="../../guides/index.html">使用教程</a><a class="active" href="../index.html">博客文章</a>
+    </nav>
+  </header>
+
+  <section class="page-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航"><a href="../../index.html">首页</a><span>/</span><a href="../index.html">博客文章</a><span>/</span><span>协议与技术原理</span></nav>
+      <h1>Clash 规则模式（Rule）vs 全局模式（Global）：日常到底该开哪一个？</h1>
+      <div class="page-meta-bar"><span>专栏分类：协议与技术原理</span><span>发布日期：2026-12-01</span><span>更新日期：2026-12-01</span></div>
+    </div>
+  </section>
+
+  <main class="container article-layout">
+    <article class="prose">
+      <div class="callout">
+        <div class="callout-title">99% 的日常使用时间请坚定保持在“规则（Rule）”模式</div>
+        <p style="margin:0;">开启 **规则（Rule）** 后，客户端会根据内置规则库自动识别：国内微信、淘宝、百度、B站、银行 App 全部**直连（Direct）**不耗费一滴机场流量；只有海外服务才通过你选定的节点转发。而 **全局（Global）** 会把所有请求强行送去海外绕一圈，既拖慢国内网速又狂烧流量。</p>
+      </div>
+
+      <h2>一、什么时候才需要临时开一下全局（Global）？</h2>
+      <p>全局模式并非毫无用处，只在下面两种排错场景下建议临时切换几分钟：</p>
+      <ul>
+        <li>怀疑某个小众冷门海外新域名还没有被收录进机场规则列表、导致它误走了国内直连打不开时，可切到 Global 选中节点验证是否能立即打开。</li>
+        <li>验证某个指定海外 IP 出口归属时（测试完记得切回 Rule 模式）。</li>
+      </ul>
+
+      <h2>延伸阅读与选型入口</h2>
+      <p>欢迎结合 <a href="../../ranking/overall/index.html">14 家机场综合核验榜单</a>、<a href="../../compare/index.html">机场参数横向对比工具</a> 与 <a href="../../guides/index.html">30 篇客户端教程</a> 做进一步比对。相邻文章：<a href="../zero-log-claim-reality/index.html">如何理性看待“零日志（No-Logs）”宣传？个人上网隐私防护边界</a> · <a href="../fake-ip-vs-redir-host/index.html">Fake-IP 与 Redir-Host 模式怎么选？Clash DNS 解析核心区别解析</a>。</p>
+    </article>
+
+    <aside class="sidebar">
+      <div class="sidebar-box">
+        <h3>相关专题与阅读</h3>
+        <ul class="sidebar-list">
+          <li><a href="../../guides/shadowrocket-rules/index.html">Shadowrocket 分流规则教程</a></li>
+          <li><a href="../../guides/clash-verge-rev/index.html">Clash Verge Rev 专题教程</a></li>
+          <li><a href="../../guides/custom-rules-chatgpt/index.html">自定义 ChatGPT 分流规则</a></li>
+          <li><a href="../index.html">查看全部 100 篇文章目录</a></li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>© 2026 Clash梯子资讯 (clashtizi.cfd) · <a href="../../editorial-policy/index.html">编辑政策</a> · <a href="../../disclaimer/index.html">免责声明</a></span>
+        <span><a href="../../sitemap-index.xml">Sitemap</a></span>
+      </div>
+    </div>
+  </footer>
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="站内搜索">
+    <div class="search-dialog">
+      <div class="search-input-row"><input type="search" id="siteSearchInput" placeholder="搜索机场、教程、协议或故障排查..." autocomplete="off" /><button type="button" class="btn btn-outline btn-sm" id="closeSearchBtn">关闭</button></div>
+      <div class="search-results" id="siteSearchResults"></div>
+    </div>
+  </div>
+  <script defer src="../../js/data.js"></script>
+  <script defer src="../../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-root="../../">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hysteria2 协议是如何靠 QUIC 拥塞控制对抗高丢包的 | Clash梯子资讯</title>
+  <meta name="description" content="拆解 Hysteria2 基于 UDP QUIC 的 Brutal 拥塞控制思路，说明它适合什么网络环境以及在机场中的实际定位。" />
+  <meta name="keywords" content="Hysteria2原理,Hy2协议是什么,QUIC代理协议,高丢包加速" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://clashtizi.cfd/blog/hysteria2-quic-explained/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Hysteria2 协议是如何靠 QUIC 拥塞控制对抗高丢包的 | Clash梯子资讯" />
+  <meta property="og:description" content="拆解 Hysteria2 基于 UDP QUIC 的 Brutal 拥塞控制思路，说明它适合什么网络环境以及在机场中的实际定位。" />
+  <meta property="og:url" content="https://clashtizi.cfd/blog/hysteria2-quic-explained/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Hysteria2 协议原理解析：如何在高丢包环境下跑满宽带",
+    "datePublished": "2026-12-01",
+    "dateModified": "2026-12-01",
+    "mainEntityOfPage": "https://clashtizi.cfd/blog/hysteria2-quic-explained/",
+    "publisher": { "@type": "Organization", "name": "Clash梯子资讯" }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-logo" href="../../index.html"><span class="brand-mark">CT</span><span>Clash梯子资讯</span><span class="brand-domain">clashtizi.cfd</span></a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="../../index.html">首页</a>
+        <a href="../../recommend/budget/index.html">机场推荐</a>
+        <a href="../../ranking/overall/index.html">机场排行</a>
+        <a href="../../review/index.html">机场评测</a>
+        <a href="../../compare/index.html">机场对比</a>
+        <a href="../../guides/index.html">使用教程</a>
+        <a class="active" href="../index.html">博客文章</a>
+      </nav>
+      <div class="header-actions"><button type="button" class="icon-btn" data-open-search>搜索</button><button type="button" class="icon-btn menu-toggle" id="menuToggleBtn" aria-expanded="false" aria-controls="mobileDrawer">菜单</button></div>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="移动端导航">
+      <a href="../../index.html">首页</a><a href="../../recommend/budget/index.html">机场推荐</a><a href="../../ranking/overall/index.html">机场排行</a><a href="../../review/index.html">机场评测</a><a href="../../compare/index.html">机场对比</a><a href="../../guides/index.html">使用教程</a><a class="active" href="../index.html">博客文章</a>
+    </nav>
+  </header>
+
+  <section class="page-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航"><a href="../../index.html">首页</a><span>/</span><a href="../index.html">博客文章</a><span>/</span><span>协议与技术原理</span></nav>
+      <h1>Hysteria2 协议原理解析：如何在高丢包环境下跑满宽带</h1>
+      <div class="page-meta-bar"><span>专栏分类：协议与技术原理</span><span>发布日期：2026-12-01</span><span>更新日期：2026-12-01</span></div>
+    </div>
+  </section>
+
+  <main class="container article-layout">
+    <article class="prose">
+      <div class="callout">
+        <div class="callout-title">不按传统 TCP 的规矩“遇丢包就退缩”，而是按声明带宽主动维持发送节奏</div>
+        <p style="margin:0;">普通 TCP 协议一检测到网络丢包就会自动降速一半；而 **Hysteria2** 构建于 UDP QUIC 之上并采用自研 Brutal 拥塞控制，哪怕物理链路存在一定丢包率，只要用户设置好自己真实上行/下行带宽上限，它就能顶着丢包把有效数据流强行推满。</p>
+      </div>
+
+      <h2>一、使用 Hysteria2 时需要注意的两件事</h2>
+      <p>目前隐形人等现代多协议机场已支持 Hysteria2，使用前建议了解：</p>
+      <ul>
+        <li>必须使用现代客户端（Clash Verge Rev / Mihomo、FlClash、Karing、Shadowrocket 最新版等），旧版原版 Clash 无法解析。</li>
+        <li>部分省市运营商会在晚高峰针对大流量 UDP 端口限速（QoS），若遇到突然卡顿，切换回同机场的 Trojan 或 Shadowsocks 节点即可。</li>
+      </ul>
+
+      <h2>延伸阅读与选型入口</h2>
+      <p>欢迎结合 <a href="../../ranking/overall/index.html">14 家机场综合核验榜单</a>、<a href="../../compare/index.html">机场参数横向对比工具</a> 与 <a href="../../guides/index.html">30 篇客户端教程</a> 做进一步比对。相邻文章：<a href="../vmess-time-sync-issue/index.html">V2Ray (VMess) 节点全部超时？先校准电脑或手机系统时间</a> · <a href="../tls-fingerprint-utls/index.html">什么是 TLS 指纹伪装（uTLS）？为什么需要更新现代客户端内核</a>。</p>
+    </article>
+
+    <aside class="sidebar">
+      <div class="sidebar-box">
+        <h3>相关专题与阅读</h3>
+        <ul class="sidebar-list">
+          <li><a href="../udp-qos-and-hy2/index.html">运营商 UDP QoS 限速解析</a></li>
+          <li><a href="../../guides/karing-guide/index.html">Karing 客户端全平台教程</a></li>
+          <li><a href="../../review/yinxingren/index.html">隐形人机场独立评测</a></li>
+          <li><a href="../index.html">查看全部 100 篇文章目录</a></li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>© 2026 Clash梯子资讯 (clashtizi.cfd) · <a href="../../editorial-policy/index.html">编辑政策</a> · <a href="../../disclaimer/index.html">免责声明</a></span>
+        <span><a href="../../sitemap-index.xml">Sitemap</a></span>
+      </div>
+    </div>
+  </footer>
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="站内搜索">
+    <div class="search-dialog">
+      <div class="search-input-row"><input type="search" id="siteSearchInput" placeholder="搜索机场、教程、协议或故障排查..." autocomplete="off" /><button type="button" class="btn btn-outline btn-sm" id="closeSearchBtn">关闭</button></div>
+      <div class="search-results" id="siteSearchResults"></div>
+    </div>
+  </div>
+  <script defer src="../../js/data.js"></script>
+  <script defer src="../../js/main.js"></script>
+</body>
+</html>

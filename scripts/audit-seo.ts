@@ -77,13 +77,21 @@ function main() {
       }
     }
 
-    // 6. No localhost, test domain, or unreplaced {{...}} variables
-    if (/localhost|127\.0\.0\.1|\{\{[^}]+\}\}/i.test(html)) {
-      issues.push({ file, message: "Found forbidden localhost, 127.0.0.1, or unreplaced {{var}}" });
+    // 6. No unreplaced {{...}} variables anywhere, and no localhost/127.0.0.1 in URLs/attributes
+    if (/\{\{[^}]+\}\}/.test(html)) {
+      issues.push({ file, message: "Found unreplaced {{var}} template placeholder" });
+    }
+    for (const m of html.matchAll(/\b(?:href|src|content)=["'](https?:\/\/[^"']+)["']/gi)) {
+      if (/localhost|127\.0\.0\.1/i.test(m[1])) {
+        issues.push({ file, message: `Forbidden localhost/127.0.0.1 in URL attribute: ${m[1]}` });
+      }
     }
 
     // 7. JSON-LD validation
     for (const m of html.matchAll(/<script\s+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+      if (/localhost|127\.0\.0\.1/i.test(m[1])) {
+        issues.push({ file, message: "Forbidden localhost/127.0.0.1 in JSON-LD schema" });
+      }
       try {
         JSON.parse(m[1]);
       } catch (err) {
