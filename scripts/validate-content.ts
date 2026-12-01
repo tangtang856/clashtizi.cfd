@@ -3,6 +3,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { DIST_DIR, ROOT_DIR, SITE_ORIGIN, collectHtmlFiles } from "./lib.ts";
 import { AIRPORTS } from "../src/data/airports.ts";
+import { BRAND_NARRATIVES } from "../src/data/brandNarratives.ts";
 
 interface ContentIssue {
   file: string;
@@ -80,6 +81,10 @@ function main() {
       }
       if (!fs.existsSync(path.join(DIST_DIR, `review/${airport.slug}/index.html`))) {
         issues.push({ file: `review/${airport.slug}/index.html`, message: "Missing built review page" });
+      }
+      const nar = BRAND_NARRATIVES[airport.id];
+      if (!nar || nar.architectureDeepDive.length < 2 || nar.competitorContrast.length < 2) {
+        issues.push({ file: `src/data/brandNarratives.ts`, message: `Incomplete brand narrative depth for ${airport.id}` });
       }
     }
   }
