@@ -46,7 +46,7 @@
   line-height: 1.85;
 }
 
-.geek-prose h2 {
+:where(.geek-prose h2) {
   color: #f8fafc;
   font-size: 1.38rem;
   font-weight: 700;
@@ -60,7 +60,7 @@
   scroll-margin-top: 5.5rem;
 }
 
-.geek-prose h2::before {
+:where(.geek-prose h2)::before {
   content: "#";
   font-family: var(--font-mono);
   color: #22d3ee;
@@ -68,7 +68,7 @@
   font-weight: 600;
 }
 
-.geek-prose h3 {
+:where(.geek-prose h3) {
   color: #e2e8f0;
   font-size: 1.12rem;
   font-weight: 600;
@@ -77,38 +77,38 @@
   scroll-margin-top: 5.5rem;
 }
 
-.geek-prose p {
+:where(.geek-prose p) {
   margin-bottom: 1.05rem;
 }
 
-.geek-prose ul,
-.geek-prose ol {
+:where(.geek-prose ul),
+:where(.geek-prose ol) {
   margin-bottom: 1.15rem;
   padding-left: 1.45rem;
 }
 
-.geek-prose ul {
+:where(.geek-prose ul) {
   list-style-type: disc;
 }
 
-.geek-prose ol {
+:where(.geek-prose ol) {
   list-style-type: decimal;
 }
 
-.geek-prose li {
+:where(.geek-prose li) {
   margin-bottom: 0.45rem;
 }
 
-.geek-prose li::marker {
+:where(.geek-prose li)::marker {
   color: #22d3ee;
 }
 
-.geek-prose strong {
+:where(.geek-prose strong) {
   color: #f8fafc;
   font-weight: 600;
 }
 
-.geek-prose a {
+:where(.geek-prose a) {
   color: #38bdf8;
   text-decoration: underline;
   text-decoration-color: rgba(56, 189, 248, 0.35);
@@ -116,7 +116,7 @@
   transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
-.geek-prose a:hover {
+:where(.geek-prose a:hover) {
   color: #67e8f9;
   text-decoration-color: #67e8f9;
 }
