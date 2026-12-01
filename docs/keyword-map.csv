@@ -1,35 +1,52 @@
 Keyword,Intent,Target URL,Page Type,Priority,Title,H1
 机场推荐;梯子推荐;vpn推荐;机场节点,Commercial Investigation / Hub,https://clashtizi.cfd/,Home Pillar,P0,机场推荐与梯子推荐指南：靠谱VPN机场节点选择与对比 | Clash梯子资讯,2026 机场推荐与 VPN 节点选购指南
-性价比机场;便宜机场推荐,Commercial Investigation,https://clashtizi.cfd/recommend/budget/,Recommendation Topic,P0,性价比机场推荐：月付低预算套餐与按量计费选购指南 | Clash梯子资讯,高性价比机场推荐与低预算方案指南
-高端专线机场;IEPL机场推荐,Commercial Investigation,https://clashtizi.cfd/recommend/premium/,Recommendation Topic,P1,高端 IEPL 专线机场推荐：低延迟与多地区节点选型 | Clash梯子资讯,高端 IEPL 专线机场推荐与适用场景
+性价比机场;便宜机场推荐,Commercial Investigation,https://clashtizi.cfd/recommend/budget/,Recommendation Topic,P0,性价比机场推荐：月付低预算套餐与不限时包选购指南 | Clash梯子资讯,高性价比机场推荐与低预算方案指南
+高端专线机场;IEPL机场推荐,Commercial Investigation,https://clashtizi.cfd/recommend/premium/,Recommendation Topic,P1,高端 IEPL 专线机场推荐：低延迟与多设备并发选型 | Clash梯子资讯,高端 IEPL 专线机场推荐与适用场景
 新手梯子推荐;新手vpn推荐,Informational / Commercial,https://clashtizi.cfd/recommend/beginner/,Recommendation Topic,P0,新手梯子推荐：首次购买机场节点前必看的入门指南 | Clash梯子资讯,新手梯子与机场节点入门推荐指南
-稳定vpn机场;长期稳定机场,Commercial Investigation,https://clashtizi.cfd/recommend/stable/,Recommendation Topic,P0,稳定 VPN 机场推荐：降低断连风险的线路与商家核查清单 | Clash梯子资讯,高稳定性 VPN 机场与长周期选购参考
+稳定vpn机场;长期稳定机场,Commercial Investigation,https://clashtizi.cfd/recommend/stable/,Recommendation Topic,P0,稳定 VPN 机场推荐：纯专线与主备冗余选型清单 | Clash梯子资讯,高稳定性 VPN 机场与主备搭配参考
 AI机场节点;ChatGPT vpn节点,Commercial Investigation,https://clashtizi.cfd/recommend/ai/,Recommendation Topic,P1,支持 ChatGPT 与 Claude 的 AI 专用机场节点推荐 | Clash梯子资讯,AI 服务专用机场节点选择与地区指南
 流媒体机场;Netflix解锁机场,Commercial Investigation,https://clashtizi.cfd/recommend/streaming/,Recommendation Topic,P1,流媒体解锁机场节点推荐：Netflix 与 Disney+ 观影参考 | Clash梯子资讯,流媒体解锁机场节点与跨区选型参考
-机场排行榜;靠谱机场排名,Commercial Investigation,https://clashtizi.cfd/ranking/overall/,Ranking,P0,机场综合排行榜：基于公开资料与核验维度的梯子对比 | Clash梯子资讯,机场综合核验排行榜
+机场排行榜;靠谱机场排名,Commercial Investigation,https://clashtizi.cfd/ranking/overall/,Ranking,P0,机场综合排行榜：14 家核验梯子对比与公开规则 | Clash梯子资讯,14 家机场综合核验排行榜
 性价比机场排名;每GB单价对比,Commercial Investigation,https://clashtizi.cfd/ranking/value/,Ranking,P0,性价比机场排行榜：按月付套餐与折算每 GB 单价透明排序 | Clash梯子资讯,性价比机场每 GB 单价排行榜
-低预算机场排行;月付15元机场,Commercial Investigation,https://clashtizi.cfd/ranking/budget/,Ranking,P1,低预算机场榜单：小额月付与按量备用套餐筛选参考 | Clash梯子资讯,低预算与备用机场套餐榜单
-稳定机场排名;专线机场排行,Commercial Investigation,https://clashtizi.cfd/ranking/stable/,Ranking,P1,稳定性导向机场榜单：线路冗余与运营周期核验参考 | Clash梯子资讯,稳定性优先机场核验榜单
-机场对比;vpn机场比较,Transactional / Tool,https://clashtizi.cfd/compare/,Interactive Compare Tool,P0,机场横向对比工具：价格、流量、协议与节点参数多维比较 | Clash梯子资讯,机场套餐与节点参数横向对比工具
-飞鸟机场官网;FlyingBird套餐,Navigational / Informational,https://clashtizi.cfd/airport/flyingbird/,Airport Profile,P1,FlyingBird 飞鸟机场资料档案：IPLC 专线套餐与协议参数 | Clash梯子资讯,FlyingBird（飞鸟机场）公开资料与套餐参数
-魔戒机场官网;魔戒按量付费,Navigational / Informational,https://clashtizi.cfd/airport/mojie/,Airport Profile,P1,魔戒机场（Mojie）资料档案：不限时按量付费套餐与节点参数 | Clash梯子资讯,魔戒机场（Mojie）公开资料与套餐参数
-Just My Socks官网;搬瓦工机场,Navigational / Informational,https://clashtizi.cfd/airport/just-my-socks/,Airport Profile,P1,Just My Socks（JMS）资料档案：搬瓦工官方 CN2 GIA 套餐参数 | Clash梯子资讯,Just My Socks（JMS）公开资料与套餐参数
-花云机场官网;FlowerCloud套餐,Navigational / Informational,https://clashtizi.cfd/airport/flowercloud/,Airport Profile,P1,FlowerCloud（花云）资料档案：IEPL 双入口套餐与节点参数 | Clash梯子资讯,FlowerCloud（花云）公开资料与套餐参数
-WgetCloud官网;全球加速套餐,Navigational / Informational,https://clashtizi.cfd/airport/wgetcloud/,Airport Profile,P1,WgetCloud（全球加速）资料档案：BGP 专线套餐与协议参数 | Clash梯子资讯,WgetCloud（全球加速）公开资料与套餐参数
-TagVPN官网;TAG机场节点,Navigational / Informational,https://clashtizi.cfd/airport/tagvpn/,Airport Profile,P2,TagVPN（TAG 机场）资料档案：多国节点覆盖与待核验说明 | Clash梯子资讯,TagVPN（TAG 机场）公开资料与核验状态
-飞鸟机场评测;FlyingBird怎么样,Commercial Investigation,https://clashtizi.cfd/review/flyingbird/,Independent Review,P1,飞鸟机场（FlyingBird）独立评测：IPLC 专线优势与短周期建议 | Clash梯子资讯,飞鸟机场（FlyingBird）独立评测与选购分析
-魔戒机场评测;魔戒机场好用吗,Commercial Investigation,https://clashtizi.cfd/review/mojie/,Independent Review,P1,魔戒机场（Mojie）独立评测：按量不限时计费适用场景与局限 | Clash梯子资讯,魔戒机场（Mojie）独立评测与选购分析
-Just My Socks评测;JMS怎么样,Commercial Investigation,https://clashtizi.cfd/review/just-my-socks/,Independent Review,P1,Just My Socks（JMS）独立评测：海外主体背景与自动换 IP 机制解析 | Clash梯子资讯,Just My Socks（JMS）独立评测与选购分析
-花云评测;FlowerCloud怎么样,Commercial Investigation,https://clashtizi.cfd/review/flowercloud/,Independent Review,P1,FlowerCloud（花云）独立评测：双入口专线定位与订阅机制说明 | Clash梯子资讯,FlowerCloud（花云）独立评测与选购分析
-WgetCloud评测;全球加速怎么样,Commercial Investigation,https://clashtizi.cfd/review/wgetcloud/,Independent Review,P1,WgetCloud 独立评测：自定义分流配置与专线价格评估 | Clash梯子资讯,WgetCloud 独立评测与选购分析
+低预算机场排行;月付15元机场,Commercial Investigation,https://clashtizi.cfd/ranking/budget/,Ranking,P1,低预算机场榜单：¥20 以下月付与不限时备用套餐筛选 | Clash梯子资讯,低预算与备用机场套餐榜单（¥20 以内月付档）
+稳定机场排名;专线机场排行,Commercial Investigation,https://clashtizi.cfd/ranking/stable/,Ranking,P1,稳定性导向机场榜单：纯专线架构与主备方案参考 | Clash梯子资讯,稳定性优先机场核验榜单
+机场对比;vpn机场比较,Transactional / Tool,https://clashtizi.cfd/compare/,Interactive Compare Tool,P0,机场横向对比工具：14 家品牌价格、流量与协议多维比较 | Clash梯子资讯,14 家机场套餐与节点参数横向对比工具
+微风网络官网;Breezenet套餐,Navigational / Informational,https://clashtizi.cfd/airport/breezenet/,Airport Profile,P1,微风网络 Breezenet资料档案：套餐价格、流量与协议参数 | Clash梯子资讯,微风网络 Breezenet公开资料与套餐参数
+暮光网络官网;暮光网络套餐,Navigational / Informational,https://clashtizi.cfd/airport/muguang/,Airport Profile,P1,暮光网络资料档案：套餐价格、流量与协议参数 | Clash梯子资讯,暮光网络公开资料与套餐参数
+飞猫云官网;飞猫云套餐,Navigational / Informational,https://clashtizi.cfd/airport/feimaoyun/,Airport Profile,P1,飞猫云资料档案：套餐价格、流量与协议参数 | Clash梯子资讯,飞猫云公开资料与套餐参数
+无忧链接官网;无忧机场套餐,Navigational / Informational,https://clashtizi.cfd/airport/wuyou/,Airport Profile,P1,无忧（无忧链接）资料档案：套餐价格、流量与协议参数 | Clash梯子资讯,无忧（无忧链接）公开资料与套餐参数
+灵猫机场官网;灵猫套餐,Navigational / Informational,https://clashtizi.cfd/airport/lingmao/,Airport Profile,P1,灵猫资料档案：套餐价格、流量与协议参数 | Clash梯子资讯,灵猫公开资料与套餐参数
+闪跃机场官网;FlashLeap套餐,Navigational / Informational,https://clashtizi.cfd/airport/flashleap/,Airport Profile,P1,闪跃 FlashLeap资料档案：套餐价格、流量与协议参数 | Clash梯子资讯,闪跃 FlashLeap公开资料与套餐参数
+萤火虫机场官网;Firefly套餐,Navigational / Informational,https://clashtizi.cfd/airport/firefly/,Airport Profile,P1,萤火虫（Firefly）资料档案：套餐价格、流量与协议参数 | Clash梯子资讯,萤火虫（Firefly）公开资料与套餐参数
+跨界云官网;跨界机场套餐,Navigational / Informational,https://clashtizi.cfd/airport/kuajie/,Airport Profile,P1,跨界（跨界云）资料档案：套餐价格、流量与协议参数 | Clash梯子资讯,跨界（跨界云）公开资料与套餐参数
+隐形人机场官网;隐形人套餐,Navigational / Informational,https://clashtizi.cfd/airport/yinxingren/,Airport Profile,P1,隐形人资料档案：套餐价格、流量与协议参数 | Clash梯子资讯,隐形人公开资料与套餐参数
+飞V机场官网;飞V不限时套餐,Navigational / Informational,https://clashtizi.cfd/airport/feiv/,Airport Profile,P1,飞V资料档案：套餐价格、流量与协议参数 | Clash梯子资讯,飞V公开资料与套餐参数
+梯子云官网;LadderCloud套餐,Navigational / Informational,https://clashtizi.cfd/airport/laddercloud/,Airport Profile,P1,梯子云 LadderCloud资料档案：套餐价格、流量与协议参数 | Clash梯子资讯,梯子云 LadderCloud公开资料与套餐参数
+浪网机场官网;WaveNet套餐,Navigational / Informational,https://clashtizi.cfd/airport/wavenet/,Airport Profile,P1,浪网 WaveNet资料档案：套餐价格、流量与协议参数 | Clash梯子资讯,浪网 WaveNet公开资料与套餐参数
+灵动云官网;灵动云套餐,Navigational / Informational,https://clashtizi.cfd/airport/lingdongcloud/,Airport Profile,P1,灵动云资料档案：套餐价格、流量与协议参数 | Clash梯子资讯,灵动云公开资料与套餐参数
+全球云官网;全球云套餐,Navigational / Informational,https://clashtizi.cfd/airport/quanqiuyun/,Airport Profile,P1,全球云资料档案：套餐价格、流量与协议参数 | Clash梯子资讯,全球云公开资料与套餐参数
+微风网络评测;Breezenet怎么样,Commercial Investigation,https://clashtizi.cfd/review/breezenet/,Independent Review,P1,微风网络 Breezenet独立评测：套餐性价比、线路协议与优缺点分析 | Clash梯子资讯,微风网络 Breezenet独立评测与选购分析
+暮光网络评测;暮光网络怎么样,Commercial Investigation,https://clashtizi.cfd/review/muguang/,Independent Review,P1,暮光网络独立评测：套餐性价比、线路协议与优缺点分析 | Clash梯子资讯,暮光网络独立评测与选购分析
+飞猫云评测;飞猫云怎么样,Commercial Investigation,https://clashtizi.cfd/review/feimaoyun/,Independent Review,P1,飞猫云独立评测：套餐性价比、线路协议与优缺点分析 | Clash梯子资讯,飞猫云独立评测与选购分析
+无忧链接评测;无忧怎么样,Commercial Investigation,https://clashtizi.cfd/review/wuyou/,Independent Review,P1,无忧（无忧链接）独立评测：套餐性价比、线路协议与优缺点分析 | Clash梯子资讯,无忧（无忧链接）独立评测与选购分析
+灵猫评测;灵猫怎么样,Commercial Investigation,https://clashtizi.cfd/review/lingmao/,Independent Review,P1,灵猫独立评测：套餐性价比、线路协议与优缺点分析 | Clash梯子资讯,灵猫独立评测与选购分析
+闪跃评测;FlashLeap怎么样,Commercial Investigation,https://clashtizi.cfd/review/flashleap/,Independent Review,P1,闪跃 FlashLeap独立评测：套餐性价比、线路协议与优缺点分析 | Clash梯子资讯,闪跃 FlashLeap独立评测与选购分析
+萤火虫评测;Firefly怎么样,Commercial Investigation,https://clashtizi.cfd/review/firefly/,Independent Review,P1,萤火虫（Firefly）独立评测：套餐性价比、线路协议与优缺点分析 | Clash梯子资讯,萤火虫（Firefly）独立评测与选购分析
+跨界云评测;跨界怎么样,Commercial Investigation,https://clashtizi.cfd/review/kuajie/,Independent Review,P1,跨界（跨界云）独立评测：套餐性价比、线路协议与优缺点分析 | Clash梯子资讯,跨界（跨界云）独立评测与选购分析
+隐形人评测;隐形人怎么样,Commercial Investigation,https://clashtizi.cfd/review/yinxingren/,Independent Review,P1,隐形人独立评测：套餐性价比、线路协议与优缺点分析 | Clash梯子资讯,隐形人独立评测与选购分析
+飞V评测;飞V怎么样,Commercial Investigation,https://clashtizi.cfd/review/feiv/,Independent Review,P1,飞V独立评测：套餐性价比、线路协议与优缺点分析 | Clash梯子资讯,飞V独立评测与选购分析
+梯子云评测;LadderCloud怎么样,Commercial Investigation,https://clashtizi.cfd/review/laddercloud/,Independent Review,P1,梯子云 LadderCloud独立评测：套餐性价比、线路协议与优缺点分析 | Clash梯子资讯,梯子云 LadderCloud独立评测与选购分析
+浪网评测;WaveNet怎么样,Commercial Investigation,https://clashtizi.cfd/review/wavenet/,Independent Review,P1,浪网 WaveNet独立评测：套餐性价比、线路协议与优缺点分析 | Clash梯子资讯,浪网 WaveNet独立评测与选购分析
+灵动云评测;灵动云怎么样,Commercial Investigation,https://clashtizi.cfd/review/lingdongcloud/,Independent Review,P1,灵动云独立评测：套餐性价比、线路协议与优缺点分析 | Clash梯子资讯,灵动云独立评测与选购分析
+全球云评测;全球云怎么样,Commercial Investigation,https://clashtizi.cfd/review/quanqiuyun/,Independent Review,P1,全球云独立评测：套餐性价比、线路协议与优缺点分析 | Clash梯子资讯,全球云独立评测与选购分析
 Windows梯子教程;电脑vpn机场配置,Tutorial / Informational,https://clashtizi.cfd/guides/windows/,Device Guide,P1,Windows 电脑机场客户端配置教程：从订阅导入到分流检查 | Clash梯子资讯,Windows 机场客户端下载与配置教程
 Android梯子教程;安卓vpn机场配置,Tutorial / Informational,https://clashtizi.cfd/guides/android/,Device Guide,P1,Android 安卓手机机场配置教程：订阅导入与后台保活设置 | Clash梯子资讯,Android 安卓手机机场客户端配置教程
 iOS梯子教程;小火箭配置机场,Tutorial / Informational,https://clashtizi.cfd/guides/ios/,Device Guide,P1,iOS 苹果设备机场配置教程：外区 ID 与客户端订阅导入说明 | Clash梯子资讯,iOS（iPhone/iPad）机场客户端配置教程
 macOS梯子教程;Mac机场配置,Tutorial / Informational,https://clashtizi.cfd/guides/macos/,Device Guide,P1,macOS 苹果电脑机场配置教程：系统代理与 TUN 模式说明 | Clash梯子资讯,macOS 苹果电脑机场客户端配置教程
 Clash Verge Rev教程;订阅导入教程,Tutorial / Informational,https://clashtizi.cfd/guides/clash-verge-rev/,Client Guide,P1,Clash Verge Rev 新手使用教程：安装、订阅更新与规则分流 | Clash梯子资讯,Clash Verge Rev 安装与订阅配置教程
 机场怎么选;买梯子注意事项,Informational,https://clashtizi.cfd/blog/how-to-choose-airport/,Blog Guide,P0,如何挑选靠谱机场与梯子：购买前必查的 6 项关键指标 | Clash梯子资讯,如何挑选靠谱机场：购买前必查的 6 项核心指标
-性价比机场怎么算;流量倍率避坑,Informational,https://clashtizi.cfd/blog/value-airport-guide/,Blog Guide,P0,性价比机场怎么判断？每 GB 成本核算与倍率流量避坑指南 | Clash梯子资讯,性价比机场核算方法：每 GB 单价与流量倍率避坑指南
-VPN和机场区别;vpn是什么,Informational,https://clashtizi.cfd/blog/vpn-vs-airport/,Blog Guide,P0,传统 VPN 与代理机场有什么区别？协议、速度与适用场景对比 | Clash梯子资讯,传统 VPN 与代理机场的区别：原理、速度与选型对比
+性价比机场怎么算;流量倍率避坑,Informational,https://clashtizi.cfd/blog/value-airport-guide/,Blog Guide,P0,性价比机场核算方法：每 GB 单价与流量倍率避坑指南 | Clash梯子资讯,性价比机场核算方法：每 GB 单价与流量倍率避坑指南
+VPN和机场区别;vpn是什么,Informational,https://clashtizi.cfd/blog/vpn-vs-airport/,Blog Guide,P0,传统 VPN 与代理机场有什么区别？原理、速度与适用场景对比 | Clash梯子资讯,传统 VPN 与代理机场的区别：原理、速度与选型对比
 IEPL专线和直连区别;机场节点线路,Informational,https://clashtizi.cfd/blog/iepl-vs-direct-line/,Blog Guide,P1,直连、公网中转与 IEPL/IPLC 专线节点区别全解析 | Clash梯子资讯,直连、中转与 IEPL 专线机场节点区别解析
 AI和流媒体节点怎么选;ChatGPT节点,Informational,https://clashtizi.cfd/blog/ai-streaming-node-guide/,Blog Guide,P1,如何选择支持 ChatGPT 与 Netflix 的 VPN 机场节点 | Clash梯子资讯,支持 ChatGPT 与流媒体的机场节点挑选方法
 IEPL和IPLC是什么意思,Glossary,https://clashtizi.cfd/glossary/iepl-iplc/,Glossary,P2,什么是 IEPL 与 IPLC 专线？机场线路术语百科 | Clash梯子资讯,什么是 IEPL 与 IPLC 专线

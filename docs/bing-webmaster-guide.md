@@ -33,7 +33,7 @@
 - 日常更新某几篇文章后，**仅推送变更页面**（避免每次构建无差别全量轰炸）：
   `npm run indexnow`
 - 手动推送单个 URL：
-  `npm run indexnow -- --url https://clashtizi.cfd/review/flyingbird/`
+  `npm run indexnow -- --url https://clashtizi.cfd/review/breezenet/`
 
 > [!NOTE]
 > IndexNow 返回 `HTTP 200` 或 `HTTP 202` 仅表示接口已接收推送请求，**不代表 Bing 已经保证收录或排名**。实际收录状态请以 Bing Webmaster Tools 为准。

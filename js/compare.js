@@ -12,7 +12,7 @@
 
   if (!chipsWrap || !tableWrap) return;
 
-  var selectedIds = ["flyingbird", "mojie", "just-my-socks"];
+  var selectedIds = ["breezenet", "feiv", "yinxingren"];
 
   function escapeHtml(str) {
     return String(str)
@@ -62,7 +62,7 @@
 
   function renderTable() {
     if (countHint) {
-      countHint.textContent = "已选择 " + selectedIds.length + " 家（支持选择 2–4 家对比）";
+      countHint.textContent = "已选择 " + selectedIds.length + " 家（支持在 14 家中任选 2–4 家对比）";
     }
 
     if (selectedIds.length < 2) {
@@ -84,6 +84,7 @@
       { label: "起步套餐与价格", fn: function (a) { return "<strong>" + escapeHtml(a.startingPlanText) + "</strong>"; } },
       { label: "套餐流量说明", fn: function (a) { return escapeHtml(a.billingSummary); } },
       { label: "参考每 GB 成本", fn: function (a) { return escapeHtml(a.perGbText); } },
+      { label: "专属优惠码", fn: function (a) { return a.couponCode ? "<code>" + escapeHtml(a.couponCode) + "</code>" : "官方直供价（无额外券）"; } },
       { label: "线路类型", fn: function (a) { return escapeHtml(a.lineType); } },
       { label: "支持协议", fn: function (a) { return escapeHtml(a.protocols.join("、")); } },
       { label: "节点地区", fn: function (a) { return escapeHtml(a.regions.join("、")); } },
@@ -120,13 +121,13 @@
       },
       { label: "核验与测速状态", fn: function (a) { return '<span class="badge badge-amber">' + escapeHtml(a.testStatusLabel) + "</span>"; } },
       {
-        label: "详情与评测",
+        label: "官网直达与详情",
         fn: function (a) {
-          var links = '<a href="' + escapeHtml(rootPrefix + a.profileUrl) + '">资料档案</a>';
-          if (a.reviewUrl) {
-            links += ' · <a href="' + escapeHtml(rootPrefix + a.reviewUrl) + '">独立评测</a>';
-          }
-          return links;
+          return (
+            '<a class="btn btn-primary btn-sm" href="' + escapeHtml(a.affiliateUrl) + '" target="_blank" rel="noopener noreferrer nofollow sponsored">前往官网</a> ' +
+            '<a href="' + escapeHtml(rootPrefix + a.profileUrl) + '" style="margin-left:0.35rem;">档案</a> · ' +
+            '<a href="' + escapeHtml(rootPrefix + a.reviewUrl) + '">评测</a>'
+          );
         }
       }
     ];
@@ -183,7 +184,7 @@
 
   if (resetBtn) {
     resetBtn.addEventListener("click", function () {
-      selectedIds = ["flyingbird", "mojie", "just-my-socks"];
+      selectedIds = ["breezenet", "feiv", "yinxingren"];
       renderChips();
       renderTable();
     });
